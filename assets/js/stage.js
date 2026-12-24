@@ -62,6 +62,9 @@ function setUpPops() {
   }
   const heart = stage.querySelector("button[data-part]");
   heart.addEventListener("click", () => open(heart.dataset.part, undefined, undefined, heart));
+  // Clicking the water does this too; the button is for keyboards and screen readers
+  const saying = stage.querySelector("[data-saying]");
+  saying.addEventListener("click", () => open("waves", undefined, undefined, saying));
   // A plain link to the contact section when this script is off
   const talk = stage.querySelector("[data-talk]");
   talk.setAttribute("role", "button");
@@ -129,15 +132,16 @@ async function start() {
     const box = view.getBoundingClientRect();
     pointer.set(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2);
     raycaster.setFromCamera(pointer, camera);
-    let node = raycaster.intersectObject(peter.root, true)[0]?.object;
-    while (node && !peter.parts[node.name]) node = node.parent;
-    return linkFor[node?.name] ? node.name : null;
+    let node = raycaster.intersectObjects([peter.root, ...sea.solid], true)[0]?.object;
+    while (node && !linkFor[node.name] && node.name !== "waves") node = node.parent;
+    return node?.name ?? null;
   };
   const paint = () => {
     for (const [name, materials] of Object.entries(glow)) {
       const strength = name === hovered ? 0.3 : 0;
       materials.forEach((material) => (material.emissiveIntensity = strength));
     }
+    sea.highlight(hovered === "waves");
     links.forEach((link) => link.classList.toggle("is-hovered", link.dataset.part === hovered));
     sectionLinks.forEach((link) => {
       if (link.hash === `#${active}`) link.setAttribute("aria-current", "true");
@@ -154,7 +158,7 @@ async function start() {
     label.hidden = !name || !event;
     if (!label.hidden) {
       const box = view.getBoundingClientRect();
-      label.textContent = linkFor[name].querySelector("span").textContent;
+      label.textContent = linkFor[name]?.querySelector("span").textContent ?? "Waves";
       label.style.left = `${Math.min(Math.max(event.clientX - box.left, 80), box.width - 80)}px`;
       label.style.top = `${Math.max(event.clientY - box.top - 18, 34)}px`;
     }

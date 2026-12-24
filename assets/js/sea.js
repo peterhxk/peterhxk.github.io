@@ -1,4 +1,4 @@
-// The scene behind Peter: rows of gentle waves roll in and lap over the rocks behind his island.
+// The scene behind Peter: rows of gentle waves roll in and lap over the rocks behind the land he stands on.
 // 长江后浪推前浪 (Chángjiāng hòu làng tuī qián làng): on the Yangtze, the waves behind
 // drive on the waves ahead.
 // Everything is a function of time, so any moment can be drawn on its own.
@@ -27,16 +27,26 @@ const WAVES = /* glsl */ `
 
 export function buildSea() {
   const root = new THREE.Group();
-  const uTime = { value: 0 }, uScale = { value: 1 };
-  root.add(water(uTime), spray(uTime, uScale), island(), ...rocks());
+  const uTime = { value: 0 }, uScale = { value: 1 }, uGlow = { value: 0 };
+  const ground = land(), stones = rocks();
+  // An unseen flat sheet over the water, short of the horizon, to catch the pointer
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(60, 20), new THREE.MeshBasicMaterial());
+  sheet.rotation.x = -Math.PI / 2;
+  sheet.position.set(0, SEA_LEVEL + 0.1, -11.5);
+  sheet.visible = false;
+  sheet.name = "waves";
+  stones.forEach((stone) => (stone.name = "waves"));
+  root.add(water(uTime, uGlow), spray(uTime, uScale), ground, sheet, ...stones);
   return {
     root,
+    solid: [ground, sheet, ...stones], // what the pointer can touch
+    highlight(on) { uGlow.value = on ? 1 : 0; stones[0].material.emissiveIntensity = on ? 0.12 : 0; },
     // seconds, and the height of the drawing in pixels
     update(seconds, height) { uTime.value = seconds % (PERIOD * 500); uScale.value = height; },
   };
 }
 
-function water(uTime) {
+function water(uTime, uGlow) {
   // A grid that fans out with distance: fine near the rocks, coarse at the horizon
   const ROWS = 230, COLUMNS = 90, positions = [], index = [];
   for (let r = 0; r <= ROWS; r++) {
@@ -53,7 +63,7 @@ function water(uTime) {
   const material = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
     transparent: true,
-    uniforms: { uTime },
+    uniforms: { uTime, uGlow },
     vertexShader: `${WAVES}
       varying vec2 vSpot; varying vec3 vNormal2;
       float height(vec2 p) {
@@ -68,6 +78,7 @@ function water(uTime) {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p.x, ${SEA_LEVEL.toFixed(2)} + h, p.y + c * c * growth(p.y) * 0.3, 1.0);
       }`,
     fragmentShader: `${WAVES}
+      uniform float uGlow;
       varying vec2 vSpot; varying vec3 vNormal2;
       void main() {
         float c = crest(vSpot), d = fromCrest(vSpot), g = growth(vSpot.y) / 0.5;
@@ -84,6 +95,7 @@ function water(uTime) {
         float age = fract(uTime / PERIOD - (ROCKS + bend(vSpot.x)) / LENGTH);
         float wash = near * smoothstep(0.30 + age * 0.35, 0.42 + age * 0.35, noise(vSpot * 5.0 + uTime * 0.25) * 0.6 + noise(vSpot * 12.0) * 0.4);
         color = mix(color, vec3(0.90, 0.97, 0.94), clamp(max(cap * smoothstep(0.1, 0.5, g), max(lace * g, wash * 0.5)), 0.0, 1.0));
+        color += uGlow * vec3(0.09, 0.08, 0.04);
         // Fade into the mist at the horizon
         gl_FragColor = vec4(color, 1.0 - smoothstep(-13.0, -34.0, vSpot.y));
         #include <colorspace_fragment>
@@ -93,10 +105,10 @@ function water(uTime) {
 }
 
 function spray(uTime, uScale) {
-  const COUNT = 520, MIST = 130, random = seeded(7), start = [], launch = [], alpha = [];
+  const COUNT = 860, MIST = 210, random = seeded(7), start = [], launch = [], alpha = [];
   for (let i = 0; i < COUNT; i++) {
     const mist = i < MIST; // a few big soft puffs behind many fine drops
-    const x = (random() - 0.5) * 7, power = 0.4 + 0.6 * Math.abs(Math.sin(x * 1.45 + 0.75));
+    const x = (random() - 0.5) * 11.5, power = 0.4 + 0.6 * Math.abs(Math.sin(x * 1.45 + 0.75));
     start.push(x, SEA_LEVEL + 0.35, -2.3 + random() * 0.2);
     // sideways speed, upward speed, size, delay
     launch.push((random() - 0.5) * (mist ? 0.4 : 0.7), (mist ? 0.9 + 0.5 * random() : 1.0 + 1.3 * random() ** 1.3) * power,
@@ -135,25 +147,47 @@ function spray(uTime, uScale) {
   return points;
 }
 
-function island() {
-  const land = new THREE.Group();
-  const grass = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.56, 0.1, 64), new THREE.MeshStandardMaterial({ color: 0x7cc698, roughness: 1 }));
-  grass.position.y = -0.05;
-  grass.receiveShadow = true;
-  const soil = new THREE.Mesh(new THREE.CylinderGeometry(1.54, 1.72, 0.5, 40), new THREE.MeshStandardMaterial({ color: 0xd9c7a0, roughness: 1 }));
-  soil.position.y = -0.34;
-  land.add(grass, soil);
-  return land;
+// Grass from the rocks to the front of the view, with a sandy strip along the shore
+function land() {
+  const group = new THREE.Group(), random = seeded(5);
+  const ground = (shore, color, y) => {
+    const shape = new THREE.Shape([new THREE.Vector2(-14, -9), new THREE.Vector2(14, -9)]);
+    for (let x = 14; x >= -14; x -= 0.25) shape.lineTo(x, shore + 0.07 * Math.sin(x * 1.7) + 0.05 * Math.sin(x * 3.3 + 1));
+    const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshStandardMaterial({ color, roughness: 1 }));
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = y;
+    mesh.receiveShadow = true;
+    return mesh;
+  };
+  group.add(ground(1.85, 0xe6d3a8, -0.03), ground(1.3, 0x7cc698, 0));
+  // Small tufts of grass, kept clear of his feet
+  const TUFTS = 46, blade = new THREE.ConeGeometry(0.022, 0.13, 5).translate(0, 0.06, 0);
+  const tufts = new THREE.InstancedMesh(blade, new THREE.MeshStandardMaterial({ color: 0x5fae80, roughness: 1 }), TUFTS * 3);
+  const spot = new THREE.Object3D();
+  for (let i = 0; i < TUFTS; i++) {
+    const x = (random() < 0.5 ? -1 : 1) * (0.85 + random() * 4.2), z = -1.15 + random() * 2;
+    for (let j = 0; j < 3; j++) {
+      spot.position.set(x + (j - 1) * 0.035, 0, z);
+      spot.rotation.set(0, 0, (1 - j) * 0.38);
+      spot.scale.setScalar(0.75 + random() * 0.5);
+      spot.updateMatrix();
+      tufts.setMatrixAt(i * 3 + j, spot.matrix);
+    }
+  }
+  group.add(tufts);
+  return group;
 }
 
 function rocks() {
   const random = seeded(21);
-  const material = new THREE.MeshStandardMaterial({ color: 0xb4bbb0, roughness: 1 });
+  const material = new THREE.MeshStandardMaterial({ color: 0xb4bbb0, roughness: 1, emissive: 0xfff1c9, emissiveIntensity: 0 });
   // x, z, width, height
   return [
     [-2.7, -1.75, 0.6, 0.42], [-1.95, -1.7, 0.52, 0.66], [-1.3, -1.8, 0.62, 0.84], [-0.6, -1.9, 0.5, 0.6], [0.1, -1.95, 0.58, 0.55],
     [0.8, -1.85, 0.55, 0.62], [1.45, -1.75, 0.62, 0.8], [2.15, -1.7, 0.5, 0.56], [2.8, -1.8, 0.55, 0.4],
-    [-1.75, -1.1, 0.26, 0.24], [1.72, -1.05, 0.3, 0.27],
+    [-3.45, -1.75, 0.6, 0.6], [-4.2, -1.8, 0.55, 0.42], [-4.9, -1.75, 0.6, 0.66], [-5.6, -1.8, 0.55, 0.45],
+    [3.55, -1.75, 0.6, 0.66], [4.3, -1.8, 0.55, 0.45], [5.0, -1.75, 0.6, 0.58], [5.7, -1.8, 0.55, 0.4],
+    [-1.75, -1.2, 0.24, 0.4], [1.78, -1.15, 0.27, 0.43],
   ].map(([x, z, width, height]) => {
     const geometry = new THREE.SphereGeometry(1, 32, 20), at = geometry.attributes.position, turn = random() * 6;
     for (let i = 0; i < at.count; i++) {

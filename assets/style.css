@@ -68,6 +68,8 @@ a:hover { color: var(--green-deep); }
 .parts a:last-child { display: grid; align-items: center; }
 .talk { position: relative; z-index: 1; height: 0; }
 .talk a { position: absolute; right: 14px; bottom: 14px; padding: 7px 14px; border-radius: 6px; background: var(--amber); color: var(--ink); font-size: .9rem; font-weight: 600; text-decoration: none; }
+.talk button { position: absolute; left: 14px; bottom: 14px; padding: 7px 14px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font: inherit; font-size: .9rem; }
+.talk button:not(:focus-visible) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .talk a:hover { background: #ffd584; color: var(--ink); }
 .parts a[aria-current] { border-left-color: var(--amber); }
 
@@ -83,6 +85,10 @@ a:hover { color: var(--green-deep); }
 .pop-close { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 1.5rem; line-height: 1; }
 .pop-close:hover { background: rgba(0, 0, 0, .1); }
 .pop-talk { width: min(230px, 100% - 24px); }
+.pop-saying { width: min(330px, 100% - 24px); }
+.pop-saying h2 { margin-bottom: 2px; font-size: 1.6rem; font-weight: 700; letter-spacing: .04em; }
+.pinyin { color: var(--muted); }
+.pop-saying p:last-of-type { margin-bottom: 2px; }
 .pop-heart { width: min(320px, 100% - 24px); padding: 0; background: none; box-shadow: none; filter: drop-shadow(0 10px 16px rgba(8, 30, 19, .4)); color: #fff; }
 .pop-heart svg { display: block; width: 100%; fill: #d42a48; }
 .pop-heart p { position: absolute; inset: 21% 15% auto; margin: 0; font-size: 1.12rem; font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; }
