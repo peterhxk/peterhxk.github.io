@@ -15,7 +15,7 @@ wide: true
       <a href="#education" data-part="head"><span>Head</span> Education</a>
       <a href="#life" data-part="legs"><span>Legs</span> Outside work</a>
       <button type="button" data-part="heart" aria-haspopup="dialog"><span>Heart</span> What I love</button>
-      <a href="#projects">Projects</a>
+      <a href="#projects" data-part="torso"><span>Body</span> Projects</a>
       <a href="#contact">Get in touch</a>
     </nav>
 
@@ -45,6 +45,11 @@ wide: true
       <h2>Outside work</h2>
       <p>Gaming, basketball, and cooking homemade cuisine.</p>
       <a class="pop-go" href="#life">See more</a>
+    </div>
+    <div class="pop" data-pop="torso" role="dialog" aria-label="Projects" tabindex="-1" hidden>
+      <h2>What I've built</h2>
+      <ul>{% for item in site.data.projects %}<li><strong>{{ item.title }}</strong> {{ item.award | default: item.meta }}</li>{% endfor %}</ul>
+      <a class="pop-go" href="#projects">See my projects</a>
     </div>
     <div class="pop pop-heart" data-pop="heart" role="dialog" aria-label="What I love" tabindex="-1" hidden>
       <svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 88C20 65 3 48 3 27 3 12 14 3 27 3c10 0 18 5 23 14C55 8 63 3 73 3c13 0 24 9 24 24 0 21-17 38-47 61Z"/></svg>

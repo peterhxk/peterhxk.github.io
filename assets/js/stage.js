@@ -99,7 +99,7 @@ async function start() {
     raycaster.setFromCamera(pointer, camera);
     let node = raycaster.intersectObject(peter.root, true)[0]?.object;
     while (node && !peter.parts[node.name]) node = node.parent;
-    return linkFor[node?.name] ? node.name : null; // the shirt itself does nothing
+    return linkFor[node?.name] ? node.name : null;
   };
   const paint = () => {
     for (const [name, materials] of Object.entries(glow)) {

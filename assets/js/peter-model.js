@@ -1,5 +1,5 @@
 // A stylized low-poly Peter, built from simple shapes (no model file to download).
-// Each clickable region is a named group: head, eyes, mouth, heart, hands, legs (and torso, which only holds the shirt).
+// Each clickable region is a named group: head, eyes, mouth, torso, heart, hands, legs.
 import * as THREE from "../lib/three/three.module.min.js";
 
 const COLORS = {
@@ -235,7 +235,7 @@ export function buildPeter() {
     group.add(mesh);
   };
   hit(part.eyes, [0.68, 0.26, 0.1], [0, CY + 0.03, 0.56]);
-  hit(part.mouth, [0.42, 0.18, 0.1], [0, CY - 0.27, 0.55]);
+  hit(part.mouth, [0.46, 0.26, 0.1], [0, CY - 0.27, 0.55]);
   hit(part.heart, [0.3, 0.3, 0.08], [0, 0, 0.03]);
   hit(waveHand, [0.42, 0.5, 0.3], [-0.17, 0.78, 0.17]);
   hit(grip, [0.36, 0.5, 0.36], [0, 0.05, 0.02]);

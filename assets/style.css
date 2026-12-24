@@ -65,6 +65,7 @@ a:hover { color: var(--green-deep); }
 .parts a, .parts button { padding: 9px 18px 10px; border: 0; border-left: 4px solid transparent; background: var(--green-deep); color: #fff; font-family: inherit; font-size: .95rem; font-weight: 600; line-height: 1.35; text-align: left; text-decoration: none; }
 .parts span { display: block; color: #a9cbb8; font-size: .82rem; font-weight: 400; }
 .parts a:hover, .parts button:hover, .parts .is-hovered { background: #1a5038; color: #fff; }
+.parts a:last-child { display: grid; align-items: center; }
 .parts a[aria-current] { border-left-color: var(--amber); }
 
 /* Pop-ups for the model's body parts */
