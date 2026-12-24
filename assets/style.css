@@ -85,10 +85,12 @@ a:hover { color: var(--green-deep); }
 .pop-close { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 1.5rem; line-height: 1; }
 .pop-close:hover { background: rgba(0, 0, 0, .1); }
 .pop-talk { width: min(230px, 100% - 24px); }
-.pop-saying { width: min(330px, 100% - 24px); }
-.pop-saying h2 { margin-bottom: 2px; font-size: 1.6rem; font-weight: 700; letter-spacing: .04em; }
-.pinyin { color: var(--muted); }
-.pop-saying p:last-of-type { margin-bottom: 2px; }
+.pop-saying { width: min(252px, 100% - 24px); padding: 12px 14px; font-size: .84rem; line-height: 1.4; }
+.pop-saying p { margin-bottom: 7px; }
+.pop-saying .pop-close { top: 2px; right: 2px; }
+.pop-saying h2 { margin: 0 24px 1px 0; font-size: 1.2rem; font-weight: 700; letter-spacing: .04em; }
+.pop-saying .pinyin { margin-bottom: 5px; color: var(--muted); font-size: .78rem; }
+.pop-saying p:last-of-type { margin-bottom: 0; }
 .pop-heart { width: min(320px, 100% - 24px); padding: 0; background: none; box-shadow: none; filter: drop-shadow(0 10px 16px rgba(8, 30, 19, .4)); color: #fff; }
 .pop-heart svg { display: block; width: 100%; fill: #d42a48; }
 .pop-heart p { position: absolute; inset: 21% 15% auto; margin: 0; font-size: 1.12rem; font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; }
