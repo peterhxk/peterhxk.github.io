@@ -16,9 +16,12 @@ function setUpPops() {
     current = null;
     if (hadFocus) returnTo?.focus({ preventScroll: true });
   };
+  // Opens a pop-up, or closes it if it is already open.
   // x and y are where to point, in pixels inside the model's view
   const open = (name, x = view.clientWidth * 0.5, y = view.clientHeight * 0.4, from = null) => {
+    const again = current?.dataset.pop === name;
     close();
+    if (again) return;
     current = all.find((pop) => pop.dataset.pop === name);
     if (!current) return;
     returnTo = from;
@@ -47,7 +50,6 @@ function setUpPops() {
   talk.setAttribute("aria-haspopup", "dialog");
   talk.addEventListener("click", (event) => {
     event.preventDefault();
-    if (current?.dataset.pop === "contact") return close();
     const box = view.getBoundingClientRect();
     open("contact", box.width, talk.getBoundingClientRect().top - box.top + 8, talk);
   });
