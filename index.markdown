@@ -5,8 +5,7 @@ title: Home
 
 ## **Greetings!**
 
-{% comment %} TODO(Peter): rewrite this line for the current direction (quant research/trading, low-latency systems, routing/graph algorithms). {% endcomment %}
-I am a Computer Engineering student at McGill University with a passion in Cloud, System Design, Data, and Quant.
+I am a Computer Engineering student at McGill University with a passion for quantitative research, production data pipelines, and backend distributed systems.
 
 ### **Experiences**
 
@@ -30,17 +29,19 @@ I am a Computer Engineering student at McGill University with a passion in Cloud
 {% capture drakkar_content %}
 
 <ul>
-  <li>Implemented Lua-based PCAP dissector for Wireshark to decode market books, enabling real-time data streams</li>
-  <li>Engineered multithreaded C++ pipelines fetching from short-interest vendor APIs; evaluated forward-return signal significance with decision tree models and Spearman correlation</li>
-  <li>Developed end-to-end NLP pipeline processing SEDAR filings using FinBERT and LLM-based classification; engineered multi-factor filtering and backtesting framework generating 500 bps excess return</li>
+  <li>Engineered multithreaded C++ pipelines fetching from short-interest vendor APIs with an 80-worker pool, optimized until latency was I/O-bound; evaluated forward-return signal significance with decision tree models and Spearman correlation</li>
   <li>Backtested four event-driven index-inclusion strategies (closing-auction reversal on forced tracker flow, momentum long/short on removals), reaching +205 bps mean per date at 78% win rate and IR 3.13 on the momentum book; built a rule-based reference-date predictor (5/5 removals correct on June 2026 rebalance) and cross-validated across S&amp;P 500 and DJIA</li>
+  <li>Developed an end-to-end NLP pipeline processing SEDAR filings using FinBERT and LLM-based classification, with language detection to eliminate duplicate English/French filings; engineered a multi-factor filtering and backtesting framework generating 500 bps excess return</li>
+  <li>Analyzed SIP consolidated NA equity and ETF data with PySpark, bucketing trading sessions by market cap to quantify venue concentration, on-off-exchange share, spreads, and block flow; informing optimized overnight routing execution</li>
+  <li>Built a Lua Wireshark dissector to decode market-data packets against venue specifications and a script to convert historical PCAP captures into domain-specific CSV files</li>
+  <li>Implemented caching and change detection, consolidated CSV output through a single writer, and delivered updates via SFTP to support near-real-time data consumption</li>
 </ul>
 {% endcapture %}
 {% include experience-block.html 
    title="Hedge Fund Programmer Intern" 
    company="Drakkar Capital" 
    date="Jan 2026 - Aug 2026" 
-   tech="C++, Python, FinBERT, LLMs, Lua, Wireshark"
+   tech="C++, Python, PySpark, FinBERT, LLMs, Lua, Wireshark"
    content=drakkar_content %}
 
 {% capture transport_content %}
@@ -48,6 +49,7 @@ I am a Computer Engineering student at McGill University with a passion in Cloud
 <ul>
   <li>Shipped production ETL pipelines processing millions of financial records using PySpark on Azure Databricks, delivering a real-time Power BI dashboard; deployed a DOCX document ingestion pipeline; optimized an existing data pipeline from string-based parsing to structured JSON, cutting runtime by 90%</li>
   <li>Deployed automatic task creation from department work orders and designed an LLM-driven ingestion pipeline for categorization, deduplication, and evaluation; built production Power BI dashboards used across multiple business units</li>
+  <li>Contributed to Azure workspace consolidation by adapting legacy scripts into reusable jobs; supported workspace decommissioning, cluster and warehouse management, and IAM access controls</li>
 </ul>
 {% endcapture %}
 {% include experience-block.html 
@@ -96,7 +98,6 @@ I am a Computer Engineering student at McGill University with a passion in Cloud
    tech="AWS, VPC, EC2, S3, RDS, IAM, CloudFront, Route 53"
    content=coinchain_content %}
 
-{% comment %} TODO(Peter): add date="..." (not on the CV). {% endcomment %}
 {% capture compete_content %}
 
 <ul>
@@ -106,21 +107,8 @@ I am a Computer Engineering student at McGill University with a passion in Cloud
 {% include experience-block.html 
    title="Competitive Programming Trainer" 
    company="Compete McGill" 
+   date="Sept 2026 - Dec 2026" 
    content=compete_content %}
-
-{% comment %} TODO(Peter): is tutoring still current? {% endcomment %}
-{% capture tutor_content %}
-
-<ul>
-  <li>Conducted tutoring sessions for 10+ students in Calculus, Mechanics, E&M, and Computer Programming</li>
-</ul>
-{% endcapture %}
-{% include experience-block.html 
-   title="Collegial Level Tutoring" 
-   company="Marianopolis College & Private Tutor" 
-   date="Sept 2023 - Current" 
-   tech="Calculus, Physics, Programming"
-   content=tutor_content %}
 
 </div>
 
