@@ -92,6 +92,7 @@ a:hover { color: var(--green-deep); }
 .content { grid-column: 1; grid-row: 1; padding-bottom: 72px; }
 .content section { --side: max(clamp(24px, 5vw, 72px), (100% - 776px) / 2); padding: 52px var(--side) 0; }
 .content h1 { margin: 0 0 16px; font-size: clamp(2.6rem, 5vw, 3.6rem); letter-spacing: -.03em; }
+.legal-name { color: var(--muted); font-weight: 400; }
 .content h2 { margin: 0 0 8px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); font-size: 1.65rem; letter-spacing: -.015em; }
 .content h2 + p { margin-top: 20px; }
 .lead { max-width: 36em; margin: 0; font-size: 1.2rem; line-height: 1.55; }
