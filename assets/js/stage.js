@@ -45,7 +45,8 @@ function setUpPops() {
     current.style.transformOrigin = "";
     current.hidden = false;
     const { offsetWidth: w, offsetHeight: h } = current, room = view.clientHeight - h - 12;
-    const top = y + 20 <= room ? y + 20 : y - h - 20;
+    // Below the point if it fits, else above it, unless that would cover his face
+    const above = y - h - 20, top = y + 20 <= room ? y + 20 : above > view.clientHeight * 0.3 ? above : room;
     current.style.left = `${Math.max(12, Math.min(x - w / 2, view.clientWidth - w - 12))}px`;
     current.style.top = `${Math.max(12, Math.min(top, room))}px`;
     current.focus({ preventScroll: true });
