@@ -101,7 +101,7 @@ article.entry .entry-body { padding-right: 0; }
 .more { margin: 14px 0 0; }
 .entry code { color: var(--green-text); }
 
-/* Academic research: black, matching the background of the BIXI map */
+/* Black sections (research, projects), matching the background of the BIXI map */
 .content .dark { margin-top: 56px; padding-bottom: 40px; background: #0d0d0d; color: #ececea; }
 .dark h2 { border-color: #ececea; }
 .map { margin: 0 calc(var(--side) * -1); }
@@ -111,6 +111,7 @@ article.entry .entry-body { padding-right: 0; }
 .dark .entry-date, .dark .entry-sub { color: #a9aeaa; }
 .dark a, .dark summary.entry-row::after, .dark summary.entry-row:hover .entry-title { color: var(--amber); }
 .dark a:hover { color: #ffd584; }
+.dark .entry code { color: #8fd3ae; }
 .dark .points li::marker { color: var(--amber); }
 .dark .tags li { background: #262a27; color: #e4e8e5; }
 
