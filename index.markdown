@@ -5,12 +5,27 @@ title: Home
 
 ## **Greetings!**
 
+{% comment %} TODO(Peter): rewrite this line for the current direction (quant research/trading, low-latency systems, routing/graph algorithms). {% endcomment %}
 I am a Computer Engineering student at McGill University with a passion in Cloud, System Design, Data, and Quant.
 
 ### **Experiences**
 
 <div class="interactive-grid">
 
+{% comment %} TODO(Peter): add date="..." and your own bullets; confirm the BIXI project is the USRA work. {% endcomment %}
+{% capture usra_content %}
+
+<ul>
+  <li>Supervised by Prof. Archie Huang</li>
+  <li>Related project: <a href="https://github.com/peterhxk/BIXIMapping" target="_blank">BIXI Montreal: Network Flow, Routing &amp; Anomaly Detection</a></li>
+</ul>
+{% endcapture %}
+{% include experience-block.html 
+   title="NSERC USRA Researcher" 
+   company="Concordia University" 
+   content=usra_content %}
+
+{% comment %} TODO(Peter): decide what else can be said publicly about Drakkar. The bullet below is unchanged and covers only the pre-hire assessment. {% endcomment %}
 {% capture drakkar_content %}
 
 <ul>
@@ -18,7 +33,7 @@ I am a Computer Engineering student at McGill University with a passion in Cloud
 </ul>
 {% endcapture %}
 {% include experience-block.html 
-   title="Incoming Hedge Fund Programmer" 
+   title="Hedge Fund Programmer" 
    company="Drakkar Capital" 
    date="Jan 2026 - Aug 2026" 
    tech="Python, C, Lua, Wireshark, XMT"
@@ -38,6 +53,20 @@ I am a Computer Engineering student at McGill University with a passion in Cloud
    date="Sept 2025 - Dec 2025" 
    tech="Azure Databricks, Azure Data Factory, Azure DevOps, Power BI, Git, SQL, Python"
    content=transport_content %}
+
+{% comment %} TODO(Peter): confirm role and dates (CV says "Aug 2025 - Current", brief says it ended Dec 2025). {% endcomment %}
+{% capture ailab_content %}
+
+<ul>
+  <li>Applied large data ETL from HuggingFace and word embeddings (Word2Vec, RoBERTa) to implement sentiment analysis of news articles on Israel-Palestine conflict bias</li>
+</ul>
+{% endcapture %}
+{% include experience-block.html 
+   title="Student Researcher" 
+   company="McGill AI Lab" 
+   date="Aug 2025 - Dec 2025" 
+   tech="NLP, Word Embeddings, Web Scraping, Data Processing"
+   content=ailab_content %}
 
 {% capture cloudact_content %}
 
@@ -68,6 +97,19 @@ I am a Computer Engineering student at McGill University with a passion in Cloud
    tech="AWS, VPC, EC2, S3, RDS, IAM, CloudFront, Route 53"
    content=coinchain_content %}
 
+{% comment %} TODO(Peter): add date="..." and confirm the wording. {% endcomment %}
+{% capture compete_content %}
+
+<ul>
+  <li>Weekly training, mock interviews, and contests</li>
+</ul>
+{% endcapture %}
+{% include experience-block.html 
+   title="Executive &amp; Beginner Trainer" 
+   company="Compete McGill" 
+   content=compete_content %}
+
+{% comment %} TODO(Peter): is tutoring still current? {% endcomment %}
 {% capture tutor_content %}
 
 <ul>
@@ -86,6 +128,49 @@ I am a Computer Engineering student at McGill University with a passion in Cloud
 ### **Projects**
 
 <div class="interactive-grid">
+
+{% capture bixi_content %}
+
+<p><strong>Tech:</strong> Python, OSMnx, NetworkX</p>
+<img class="project-figure" src="{{ '/assets/bixi/flow-heatmap.webp' | relative_url }}" width="1600" height="1325" loading="lazy" alt="Heatmap of estimated 2025 BIXI traffic on Montreal streets, with the heaviest segments around the Plateau and downtown">
+<ul>
+  <li>Routed 14,197,540 BIXI trips from 2025 (537,918 unique origin-destination pairs) over a Montreal bike and walk graph of 163,769 nodes and 514,387 edges</li>
+  <li>Benchmarked Dijkstra, A*, and ALT on the real workload; ALT saves an estimated 54 hours over Dijkstra on the full pipeline</li>
+  <li>Built a classifier that detects La Ronde fireworks nights from bike flows, with 0.94 precision and 0.94 recall (31 of 33 shows, 2022-2025)</li>
+</ul>
+<p><a href="https://github.com/peterhxk/BIXIMapping" target="_blank">View on GitHub</a></p>
+{% endcapture %}
+{% include project-block.html 
+   title="BIXI Montreal: Network Flow, Routing &amp; Anomaly Detection" 
+   meta="Graph Algorithms, ML"
+   content=bixi_content %}
+
+{% comment %} TODO(Peter): approve wording. The brief says PR #8767 is merged, but GitHub showed it open on 2026-12-23. Update meta once it merges. {% endcomment %}
+{% capture networkx_content %}
+
+<p><strong>Tech:</strong> Python, NetworkX</p>
+<ul>
+  <li>Proposed an ALT (A*, landmarks, triangle inequality) heuristic for NetworkX's A* shortest-path search, with unit tests</li>
+</ul>
+<p><a href="https://github.com/networkx/networkx/pull/8767" target="_blank">View pull request #8767</a></p>
+{% endcapture %}
+{% include project-block.html 
+   title="NetworkX: ALT Landmark Heuristic" 
+   meta="Open Source, PR in review"
+   content=networkx_content %}
+
+{% comment %} TODO(Peter): approve description (from the CV); add tech stack and demo link. {% endcomment %}
+{% capture mcgillgo_content %}
+
+<ul>
+  <li>Full-stack project that helps McGill students research exchange programs</li>
+</ul>
+<p><a href="https://devpost.com/software/exchange-v1hmq8" target="_blank">View on Devpost</a></p>
+{% endcapture %}
+{% include project-block.html 
+   title="McGill Go" 
+   meta="McHacks 2026, 1st Place Overall"
+   content=mcgillgo_content %}
 
 {% capture mood_content %}
 
@@ -133,6 +218,12 @@ I am a Computer Engineering student at McGill University with a passion in Cloud
 
 </div>
 
+### **Certifications**
+
+- AWS Certified Solutions Architect - Professional
+- AWS Certified Solutions Architect - Associate
+
 For more of my experiences, please check out my **CV**!!
 
+{% comment %} TODO(Peter): add bouldering or football? {% endcomment %}
 In my free time, I enjoy **gaming**, playing **basketball** and cooking **homemade cuisine**!

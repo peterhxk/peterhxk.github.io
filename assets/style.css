@@ -154,7 +154,7 @@ strong {
 .interactive-grid { 
   display: grid; 
   gap: 1rem; 
-  margin-top: 1rem;
+  margin: 1rem 0 1.5rem;
 }
 
 .exp-block {
@@ -207,4 +207,22 @@ strong {
 .exp-block .content ul {
   margin: 0.5rem 0;
   padding-left: 1.5rem;
+}
+
+/* Entry with nothing to expand (e.g. an incoming role) */
+.exp-block-static {
+  padding: 1rem;
+  background: #f6f8fa;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.project-figure {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1rem 0;
+  border-radius: 8px;
 }

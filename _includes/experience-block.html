@@ -1,10 +1,21 @@
+{%- comment -%}
+  Collapsible experience entry. Params: title, company, date, tech, content.
+  With neither tech nor content (e.g. an incoming role) it renders as a plain, non-clickable row.
+{%- endcomment -%}
+{% if include.content or include.tech %}
 <details class="exp-block">
   <summary>
     <span>{{ include.title }} | <em>{{ include.company }}</em></span>
     <span class="summary-meta">{{ include.date }}</span>
   </summary>
   <div class="content">
-    <p><strong>Tech:</strong> {{ include.tech }}</p>
+    {% if include.tech %}<p><strong>Tech:</strong> {{ include.tech }}</p>{% endif %}
     {{ include.content }}
   </div>
 </details>
+{% else %}
+<div class="exp-block exp-block-static">
+  <span>{{ include.title }} | <em>{{ include.company }}</em></span>
+  <span class="summary-meta">{{ include.date }}</span>
+</div>
+{% endif %}
