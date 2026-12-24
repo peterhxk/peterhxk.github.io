@@ -1,0 +1,156 @@
+---
+title: Peter Huang
+wide: true
+---
+<div class="split">
+  <aside class="stage" data-stage>
+    <div class="stage-view" data-view aria-hidden="true">
+      <img class="stage-poster" src="{{ '/images/model-poster.webp' | relative_url }}" width="1600" height="900" alt="">
+      <span class="stage-label" data-label hidden></span>
+    </div>
+    <div class="talk"><button type="button" data-saying aria-haspopup="dialog">About the waves</button><a href="#contact" data-talk>Get in touch</a></div>
+    <nav class="parts" aria-label="Sections">
+      <a href="#about" data-part="eyes"><span>Eyes</span> About &amp; vision</a>
+      <button type="button" data-part="heart" aria-haspopup="dialog"><span>Heart</span> What I love</button>
+      <a href="#experience" data-part="hands"><span>Hands</span> Experience</a>
+      <a href="#research" data-part="mouth"><span>Mouth</span> Research</a>
+      <a href="#education" data-part="head"><span>Head</span> Education</a>
+      <a href="#projects" data-part="torso"><span>Body</span> Projects</a>
+      <a href="#life" data-part="legs"><span>Legs</span> Outside work</a>
+      <a href="#contact">Get in touch</a>
+    </nav>
+
+    {% comment %} Pop-ups for the 3D model. Each opens when its body part is clicked. {% endcomment %}
+    <div class="pop" data-pop="eyes" role="dialog" aria-label="My vision" tabindex="-1" hidden>
+      <h2>My vision</h2>
+      <p>A career in tech as a software engineer, or in quant, whether in research, trading, or engineering.</p>
+      <a class="pop-go" href="#about">Read more about me</a>
+    </div>
+    <div class="pop" data-pop="hands" role="dialog" aria-label="Experience" tabindex="-1" hidden>
+      <h2>Where I've worked</h2>
+      <ul>{% for item in site.data.experience %}<li><strong>{{ item.company }}</strong> {{ item.title }}</li>{% endfor %}</ul>
+      <a class="pop-go" href="#experience">See my experience</a>
+    </div>
+    <div class="pop" data-pop="mouth" role="dialog" aria-label="Research" tabindex="-1" hidden>
+      <h2>What I've researched</h2>
+      <ul>{% for item in site.data.research %}<li><strong>{{ item.company }}</strong> {{ item.title }}</li>{% endfor %}</ul>
+      <a class="pop-go" href="#research">See my research</a>
+    </div>
+    <div class="pop" data-pop="head" role="dialog" aria-label="Education" tabindex="-1" hidden>
+      <h2>What I study</h2>
+      {%- assign school = site.data.education.first %}
+      <p><strong>{{ school.company }}</strong><br>{{ school.title }}<br>{{ school.date }}</p>
+      <a class="pop-go" href="#education">See my education</a>
+    </div>
+    <div class="pop" data-pop="legs" role="dialog" aria-label="Outside work" tabindex="-1" hidden>
+      <h2>Outside work</h2>
+      <p>Gaming, basketball, and cooking homemade cuisine.</p>
+      <a class="pop-go" href="#life">See more</a>
+    </div>
+    <div class="pop" data-pop="torso" role="dialog" aria-label="Projects" tabindex="-1" hidden>
+      <h2>What I've built</h2>
+      <ul>{% for item in site.data.projects %}<li><strong>{{ item.title }}</strong> {{ item.award | default: item.meta }}</li>{% endfor %}</ul>
+      <a class="pop-go" href="#projects">See my projects</a>
+    </div>
+    <div class="pop" data-pop="contact" role="dialog" aria-label="Get in touch" tabindex="-1" hidden>
+      <h2>Get in touch</h2>
+      <p><a href="mailto:peterhxk@gmail.com">peterhxk@gmail.com</a></p>
+      <p><a href="https://www.linkedin.com/in/peter-huangxinkai/" target="_blank" rel="noopener">LinkedIn</a></p>
+      <p><a href="https://github.com/peterhxk" target="_blank" rel="noopener">GitHub</a></p>
+      <p><a href="{{ '/docs/Peter_Huang_CV.pdf' | relative_url }}" target="_blank" rel="noopener">View my CV</a></p>
+    </div>
+    <div class="pop pop-saying" data-pop="shore" role="dialog" aria-label="The saying behind the waves" tabindex="-1" hidden>
+      <h2 lang="zh-Hans">长江后浪推前浪</h2>
+      <p class="pinyin" lang="zh-Latn">Cháng Jiāng hòu làng tuī qián làng</p>
+      <p><strong>“On the Yangtze River, the waves behind push the waves ahead.”</strong></p>
+      <p>Each new generation drives the last one forward, and in time goes further.</p>
+    </div>
+    <div class="pop pop-heart" data-pop="heart" role="dialog" aria-label="What I love" tabindex="-1" hidden>
+      <svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 88C20 65 3 48 3 27 3 12 14 3 27 3c10 0 18 5 23 14C55 8 63 3 73 3c13 0 24 9 24 24 0 21-17 38-47 61Z"/></svg>
+      <p>I have a passion for software engineering and quantitative finance</p>
+    </div>
+  </aside>
+
+  <div class="content">
+    <section id="about" class="about">
+      <h1>Peter <span class="legal-name">(Xinkai)</span> Huang</h1>
+      <p class="lead">I am a Computer Engineering student at McGill University with a passion for quantitative research, production data pipelines, and backend distributed systems.</p>
+      <p class="vision">I have experience working in large organizations like Transport Canada and in a small team of 8 people at Drakkar Capital. I am comfortable collaborating on big projects with people from different backgrounds, and completing end-to-end projects individually.</p>
+      <p class="vision"><strong>Where I'm headed:</strong> a career in tech as a software engineer, or in quant, whether in research, trading, or engineering.</p>
+      <p class="hint" data-hint hidden>Click a part of the 3D me for a quick look, or drag to turn me around.</p>
+    </section>
+
+    <section id="experience">
+      <h2>Professional experience</h2>
+      {%- for item in site.data.experience %}
+      {% include entry.html item=item fold=true %}
+      {%- endfor %}
+    </section>
+
+    <section id="research" class="dark">
+      <h2>Academic research</h2>
+      <figure class="map">
+        <img src="{{ '/assets/bixi/flow-heatmap-wide.webp' | relative_url }}" width="1400" height="815" loading="lazy" alt="Map of estimated 2025 BIXI traffic on Montreal streets, with the heaviest segments in red around the Plateau and downtown">
+        <figcaption>Estimated BIXI traffic on Montreal's streets in 2025, from my Concordia research. Red is busiest.</figcaption>
+      </figure>
+      {%- for item in site.data.research %}
+      {% include entry.html item=item fold=true %}
+      {%- endfor %}
+    </section>
+
+    <section id="education">
+      <h2>Education</h2>
+      {%- for item in site.data.education %}
+      {% include entry.html item=item %}
+      {%- endfor %}
+      <article class="entry">
+        <div class="entry-row"><span class="entry-date"></span><span class="entry-head"><strong class="entry-title">Certifications</strong></span></div>
+        <div class="entry-body">
+          <ul class="points">
+            {%- for cert in site.data.certifications %}
+            <li><a href="{{ cert.link }}" target="_blank" rel="noopener">{{ cert.title }}</a></li>
+            {%- endfor %}
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <section id="projects" class="dark">
+      <h2>Projects</h2>
+      {%- for item in site.data.projects %}
+      {% include entry.html item=item fold=true %}
+      {%- endfor %}
+    </section>
+
+    <section id="life">
+      <h2>Outside work</h2>
+      {% comment %} TODO(Peter): add bouldering or football? {% endcomment %}
+      <p>In my free time, I enjoy <strong>gaming</strong>, playing <strong>basketball</strong> and cooking <strong>homemade cuisine</strong>!</p>
+    </section>
+
+    <section id="contact">
+      <h2>Get in touch</h2>
+      <p class="actions">
+        <a class="button button-solid" href="{{ '/docs/Peter_Huang_CV.pdf' | relative_url }}" target="_blank" rel="noopener">View my CV</a>
+        <a class="button" href="mailto:peterhxk@gmail.com">Email</a>
+        <a class="button" href="https://www.linkedin.com/in/peter-huangxinkai/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="button" href="https://github.com/peterhxk" target="_blank" rel="noopener">GitHub</a>
+        {%- if site.posts.size > 0 %}
+        <a class="button" href="{{ '/blog/' | relative_url }}">Blog</a>
+        {%- endif %}
+      </p>
+    </section>
+  </div>
+</div>
+<script type="module" src="{{ '/assets/js/stage.js' | relative_url }}"></script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Peter Huang",
+  "alternateName": ["Xinkai Huang", "Peter (Xinkai) Huang"],
+  "url": "{{ '/' | absolute_url }}",
+  "sameAs": ["https://github.com/peterhxk", "https://www.linkedin.com/in/peter-huangxinkai/"]
+}
+</script>

@@ -1,0 +1,4 @@
+{%- if include.tech -%}
+{%- assign tags = include.tech | split: ", " -%}
+<ul class="tags" aria-label="Technologies">{% for tag in tags %}<li>{{ tag }}</li>{% endfor %}</ul>
+{%- endif -%}

@@ -1,0 +1,36 @@
+# Professional experience, newest first.
+# Shown on the home page in this order. Text may contain HTML; write & as &amp;.
+- title: "Hedge Fund Programmer Intern"
+  company: "Drakkar Capital"
+  date: "Jan 2026 - Aug 2026"
+  tech: "C++, Python, PySpark, FinBERT, LLMs, Lua, Wireshark"
+  points:
+    - "Engineered <strong>multithreaded C++ pipelines</strong> fetching from short-interest vendor APIs with an <strong>80-worker pool</strong>, optimized until latency was I/O-bound; evaluated <strong>forward-return signal significance</strong> with decision tree models and Spearman correlation"
+    - "Backtested <strong>four event-driven index-inclusion strategies</strong> (closing-auction reversal on forced tracker flow, momentum long/short on removals), reaching <strong>+205 bps mean per date</strong> at <strong>78% win rate</strong> and <strong>IR 3.13</strong> on the momentum book; built a rule-based reference-date predictor (5/5 removals correct on June 2026 rebalance) and cross-validated across S&amp;P 500 and DJIA"
+    - "Developed an <strong>end-to-end NLP pipeline</strong> processing SEDAR filings using <strong>FinBERT</strong> and LLM-based classification, with language detection to eliminate duplicate English/French filings; engineered a multi-factor filtering and backtesting framework generating <strong>500 bps excess return</strong>"
+    - "Analyzed <strong>SIP consolidated NA equity and ETF data</strong> with PySpark, bucketing trading sessions by market cap to quantify venue concentration, on-off-exchange share, spreads, and block flow; informing optimized <strong>overnight routing execution</strong>"
+    - "Built a <strong>Lua Wireshark dissector</strong> to decode market-data packets against venue specifications and a script to convert historical PCAP captures into domain-specific CSV files"
+    - "Implemented <strong>caching and change detection</strong>, consolidated CSV output through a single writer, and delivered updates via SFTP to support <strong>near-real-time data consumption</strong>"
+
+- title: "Data Engineer Intern"
+  company: "Transport Canada"
+  date: "Sept 2025 - Dec 2025"
+  tech: "PySpark, Azure Databricks, Azure Data Factory, Azure DevOps, Power BI, Git, SQL, Python"
+  points:
+    - "Shipped <strong>production ETL pipelines</strong> processing <strong>millions of financial records</strong> using PySpark on Azure Databricks, delivering a real-time Power BI dashboard; deployed a DOCX document ingestion pipeline; optimized an existing data pipeline from string-based parsing to structured JSON, <strong>cutting runtime by 90%</strong>"
+    - "Deployed automatic task creation from department work orders and designed an <strong>LLM-driven ingestion pipeline</strong> for categorization, deduplication, and evaluation; built <strong>production Power BI dashboards</strong> used across multiple business units"
+    - "Contributed to <strong>Azure workspace consolidation</strong> by adapting legacy scripts into reusable jobs; supported workspace decommissioning, cluster and warehouse management, and IAM access controls"
+
+- title: "AI Developer Intern"
+  company: "CloudAct CPA"
+  date: "Aug 2025 - Sept 2025"
+  tech: "NLP, LLM, Word Embeddings, PostgreSQL, Render, RAG, LangChain, BeautifulSoup"
+  points:
+    - "Built an <strong>automated LLM pipeline</strong> to monitor SEC RSS feeds and extract structured data from S-1 filings at <strong>90% accuracy</strong>; implemented <strong>semantic chunking</strong> via word embeddings, PostgreSQL storage, and deployed on Render"
+
+- title: "AWS Cloud Engineer Intern"
+  company: "Coinchain Inc."
+  date: "May 2025 - Aug 2025"
+  tech: "AWS, VPC, EC2, S3, RDS, IAM, CloudFront, Route 53"
+  points:
+    - "Designed <strong>AWS cloud solutions</strong> incorporating <strong>VPC networking, IAM access controls, Auto Scaling</strong>, and cost-effective backup strategies; assisted clients with SaaS listings on AWS Marketplace"

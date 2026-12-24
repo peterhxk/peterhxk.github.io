@@ -1,0 +1,42 @@
+{%- comment -%}
+  One entry, used by every section: date | organization, role, then details.
+  Pass item (from _data). With fold=true the details open from a drop-down row.
+{%- endcomment -%}
+{%- assign item = include.item -%}
+{%- capture head -%}
+<span class="entry-date">{{ item.date | replace: " - ", " - <br>" }}</span>
+<span class="entry-head">
+  <strong class="entry-title">{{ item.company | default: item.title }}</strong>
+  {%- if item.award %}
+  <span class="award">{{ item.award }}</span>
+  {%- elsif item.company %}
+  <span class="entry-sub">{{ item.title }}</span>
+  {%- elsif item.meta %}
+  <span class="entry-sub">{{ item.meta }}</span>
+  {%- endif %}
+</span>
+{%- endcapture -%}
+{%- capture body -%}
+<div class="entry-body">
+  <ul class="points">
+    {%- for point in item.points %}
+    <li>{{ point }}</li>
+    {%- endfor %}
+  </ul>
+  {% include tags.html tech=item.tech %}
+  {%- if item.link %}
+  <p class="more"><a href="{{ item.link }}" target="_blank" rel="noopener">{{ item.link_text }}</a></p>
+  {%- endif %}
+</div>
+{%- endcapture -%}
+{% if include.fold %}
+<details class="entry">
+  <summary class="entry-row">{{ head }}</summary>
+  {{ body }}
+</details>
+{% else %}
+<article class="entry">
+  <div class="entry-row">{{ head }}</div>
+  {{ body }}
+</article>
+{% endif %}

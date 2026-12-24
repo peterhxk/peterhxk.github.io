@@ -1,0 +1,228 @@
+// The scene behind Peter: rows of gentle waves roll in and lap over the rocks behind the land he stands on.
+// 长江后浪推前浪 (Chángjiāng hòu làng tuī qián làng): on the Yangtze, the waves behind
+// drive on the waves ahead.
+// Everything is a function of time, so any moment can be drawn on its own.
+import * as THREE from "../lib/three/three.module.min.js";
+
+const SEA_LEVEL = -0.3;
+export const PERIOD = 6; // seconds between waves
+export const STILL_AT = 10; // a good moment, with spray in the air, for when nothing may move
+
+// Shared by the water and the spray, so the spray flies up just as a crest arrives
+const WAVES = /* glsl */ `
+  uniform float uTime;
+  const float LENGTH = 4.0, PERIOD = ${PERIOD.toFixed(2)}, ROCKS = -2.35;
+  float bend(float x) { return 0.55 * sin(x * 0.55 + 0.6) + 0.2 * sin(x * 1.5); }
+  // Distance from the nearest crest in wavelengths: positive ahead of it, negative behind
+  float fromCrest(vec2 p) { float f = fract((p.y + bend(p.x)) / LENGTH - uTime / PERIOD); return f < 0.5 ? f : f - 1.0; }
+  float crest(vec2 p) { float d = fromCrest(p); d /= d > 0.0 ? 0.16 : 0.24; return exp(-d * d); }
+  // Waves grow as they near the rocks, then the water behind the rocks is calm
+  float growth(float z) { return mix(0.16, 0.5, smoothstep(-20.0, -3.6, z)) * (1.0 - smoothstep(-2.7, -1.7, z)); }
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+  }
+`;
+
+export function buildSea() {
+  const root = new THREE.Group();
+  const uTime = { value: 0 }, uScale = { value: 1 };
+  const shore = new THREE.Group();
+  shore.name = "shore";
+  shore.add(land(), ...rocks());
+  const materials = new Set();
+  shore.traverse((node) => node.material && materials.add(node.material));
+  materials.forEach((material) => { material.emissive.set(0xfff1c9); material.emissiveIntensity = 0; });
+  root.add(water(uTime), spray(uTime, uScale), shore);
+  return {
+    root,
+    shore, // the land and rocks, which can be clicked
+    highlight(on) { materials.forEach((material) => (material.emissiveIntensity = on ? 0.1 : 0)); },
+    // seconds, and the height of the drawing in pixels
+    update(seconds, height) { uTime.value = seconds % (PERIOD * 500); uScale.value = height; },
+  };
+}
+
+function water(uTime) {
+  // A grid that fans out with distance: fine near the rocks, coarse at the horizon
+  const ROWS = 230, COLUMNS = 90, positions = [], index = [];
+  for (let r = 0; r <= ROWS; r++) {
+    const z = 7 - 11 * (r / ROWS) - 34 * (r / ROWS) ** 3;
+    for (let c = 0; c <= COLUMNS; c++) positions.push((c / COLUMNS - 0.5) * (16 - z) * 1.3, 0, z);
+  }
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLUMNS; c++) {
+    const a = r * (COLUMNS + 1) + c, b = a + COLUMNS + 1;
+    index.push(a, a + 1, b, b, a + 1, b + 1);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(index);
+  const material = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    transparent: true,
+    uniforms: { uTime },
+    vertexShader: `${WAVES}
+      varying vec2 vSpot; varying vec3 vNormal2;
+      float height(vec2 p) {
+        return growth(p.y) * crest(p) * (0.86 + 0.14 * sin(p.x * 1.3 + uTime * 0.5))
+          + 0.018 * sin(p.x * 3.1 + uTime * 1.3) + 0.018 * sin(p.y * 4.3 - uTime * 1.7 + p.x);
+      }
+      void main() {
+        vec2 p = position.xz; float h = height(p), e = 0.06;
+        vSpot = p;
+        vNormal2 = normalize(vec3(h - height(p + vec2(e, 0)), e, h - height(p + vec2(0, e))));
+        float c = crest(p);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p.x, ${SEA_LEVEL.toFixed(2)} + h, p.y + c * c * growth(p.y) * 0.3, 1.0);
+      }`,
+    fragmentShader: `${WAVES}
+      varying vec2 vSpot; varying vec3 vNormal2;
+      void main() {
+        float c = crest(vSpot), d = fromCrest(vSpot), g = growth(vSpot.y) / 0.5;
+        float light = clamp(dot(normalize(vNormal2), normalize(vec3(-3, 6, 5))), 0.0, 1.0);
+        vec3 deep = vec3(0.10, 0.42, 0.43), body = vec3(0.19, 0.58, 0.56), lip = vec3(0.46, 0.82, 0.75);
+        vec3 color = mix(deep, body, 0.25 + 0.75 * light);
+        color = mix(color, lip, smoothstep(0.25, 0.95, c) * 0.75 * g);
+        // Foam: a thin soft cap, a little lace trailing behind it, and wash around the rocks
+        vec2 drift = vec2(vSpot.x, vSpot.y - uTime * LENGTH / PERIOD);
+        float n = noise(drift * vec2(3.0, 5.0)) * 0.6 + noise(drift * vec2(8.0, 12.0)) * 0.4;
+        float cap = smoothstep(0.88, 1.02, c + (n - 0.5) * 0.22) * 0.9;
+        float lace = smoothstep(0.60, 0.68, n) * smoothstep(-0.34, -0.03, d) * step(d, 0.0) * 0.22;
+        float near = smoothstep(-3.0, -2.3, vSpot.y) * (1.0 - smoothstep(-1.6, 0.4, vSpot.y));
+        float age = fract(uTime / PERIOD - (ROCKS + bend(vSpot.x)) / LENGTH);
+        float wash = near * smoothstep(0.30 + age * 0.35, 0.42 + age * 0.35, noise(vSpot * 5.0 + uTime * 0.25) * 0.6 + noise(vSpot * 12.0) * 0.4);
+        color = mix(color, vec3(0.90, 0.97, 0.94), clamp(max(cap * smoothstep(0.1, 0.5, g), max(lace * g, wash * 0.5)), 0.0, 1.0));
+        // Fade into the mist at the horizon
+        gl_FragColor = vec4(color, 1.0 - smoothstep(-13.0, -34.0, vSpot.y));
+        #include <colorspace_fragment>
+      }`,
+  });
+  return new THREE.Mesh(geometry, material);
+}
+
+function spray(uTime, uScale) {
+  const COUNT = 860, MIST = 210, random = seeded(7), start = [], launch = [], alpha = [];
+  for (let i = 0; i < COUNT; i++) {
+    const mist = i < MIST; // a few big soft puffs behind many fine drops
+    const x = (random() - 0.5) * 11.5, power = 0.4 + 0.6 * Math.abs(Math.sin(x * 1.45 + 0.75));
+    start.push(x, SEA_LEVEL + 0.35, -2.3 + random() * 0.2);
+    // sideways speed, upward speed, size, delay
+    launch.push((random() - 0.5) * (mist ? 0.4 : 0.7), (mist ? 0.9 + 0.5 * random() : 1.0 + 1.3 * random() ** 1.3) * power,
+      mist ? 0.35 + 0.35 * random() : 0.014 + 0.026 * random() ** 3, random() * 0.7);
+    alpha.push(mist ? 0.32 : 0.9);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(start, 3));
+  geometry.setAttribute("launch", new THREE.Float32BufferAttribute(launch, 4));
+  geometry.setAttribute("alpha", new THREE.Float32BufferAttribute(alpha, 1));
+  const points = new THREE.Points(geometry, new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uTime, uScale },
+    vertexShader: `${WAVES}
+      uniform float uScale; attribute vec4 launch; attribute float alpha; varying float vFade, vSoft;
+      void main() {
+        float age = mod(uTime - PERIOD * (ROCKS + bend(position.x)) / LENGTH, PERIOD) - launch.w;
+        float life = launch.y / 1.1 + 0.15; // up and back down
+        vec3 p = position + vec3(launch.x * age, launch.y * age - 1.1 * age * age, 0.12 * age);
+        vSoft = step(alpha, 0.5);
+        vFade = alpha * step(0.0, age) * (1.0 - smoothstep(life * mix(0.75, 0.2, vSoft), life, age));
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = launch.z * (0.7 + 0.6 * age) * projectionMatrix[1][1] * uScale / gl_Position.w;
+      }`,
+    fragmentShader: `
+      varying float vFade, vSoft;
+      void main() {
+        vec2 q = gl_PointCoord * 2.0 - 1.0; float r = dot(q, q);
+        if (r > 1.0 || vFade < 0.02) discard;
+        gl_FragColor = vec4(mix(vec3(0.93, 0.98, 0.96), vec3(0.62, 0.85, 0.82), smoothstep(0.0, 1.0, q.y) * (1.0 - vSoft)), vFade * mix(1.0, (1.0 - r) * (1.0 - r), vSoft));
+        #include <colorspace_fragment>
+      }`,
+  }));
+  points.frustumCulled = false;
+  return points;
+}
+
+const GRASS = new THREE.Color(0x93b98d), MOSS = new THREE.Color(0x86a67d), EARTH = new THREE.Color(0xb9b496), STONE = new THREE.Color(0xb9bbae);
+const ease = (from, to, v) => { const t = Math.min(Math.max((v - from) / (to - from), 0), 1); return t * t * (3 - 2 * t); };
+
+// Level where he stands, then rising unevenly to meet the rocks and dropping into the water behind them
+function groundHeight(x, z) {
+  const rise = ease(-0.45, -1.45, z) * (0.13 + 0.07 * Math.sin(x * 1.7 + 0.5) + 0.05 * Math.sin(x * 3.9));
+  return rise - ease(-1.65, -2.0, z) * 0.6;
+}
+
+function land() {
+  const group = new THREE.Group(), random = seeded(5);
+  const geometry = new THREE.PlaneGeometry(28, 10, 220, 90).rotateX(-Math.PI / 2).translate(0, 0, 3);
+  const at = geometry.attributes.position, colors = [], color = new THREE.Color();
+  for (let i = 0; i < at.count; i++) {
+    const x = at.getX(i), z = at.getZ(i);
+    at.setY(i, groundHeight(x, z));
+    // Soft patches of darker grass, turning to bare earth among the stones
+    const patch = 0.5 + 0.25 * Math.sin(x * 1.3 + z * 2.1) + 0.25 * Math.sin(x * 2.7 - z * 1.6 + 2);
+    color.copy(GRASS).lerp(MOSS, patch * 0.7).lerp(EARTH, ease(-0.95, -1.5, z + 0.16 * Math.sin(x * 2.9) + 0.1 * Math.sin(x * 6.1)) * 0.85);
+    colors.push(color.r, color.g, color.b);
+  }
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  const ground = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+  ground.receiveShadow = true;
+  group.add(ground);
+  // Small tufts of grass, kept clear of his feet
+  const TUFTS = 40, blade = new THREE.ConeGeometry(0.022, 0.13, 5).translate(0, 0.06, 0);
+  const tufts = new THREE.InstancedMesh(blade, new THREE.MeshStandardMaterial({ color: 0x7a9f72, roughness: 1 }), TUFTS * 3);
+  const spot = new THREE.Object3D();
+  for (let i = 0; i < TUFTS; i++) {
+    const x = (random() < 0.5 ? -1 : 1) * (0.85 + random() * 4.2), z = -1.15 + random() * 2;
+    for (let j = 0; j < 3; j++) {
+      spot.position.set(x + (j - 1) * 0.035, groundHeight(x, z) - 0.01, z);
+      spot.rotation.set(0, 0, (1 - j) * 0.38);
+      spot.scale.setScalar(0.75 + random() * 0.5);
+      spot.updateMatrix();
+      tufts.setMatrixAt(i * 3 + j, spot.matrix);
+    }
+  }
+  group.add(tufts);
+  return group;
+}
+
+function rocks() {
+  const random = seeded(21);
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+  // x, z, width, height
+  return [
+    [-2.7, -1.75, 0.6, 0.42], [-1.95, -1.7, 0.52, 0.66], [-1.3, -1.8, 0.62, 0.84], [-0.6, -1.9, 0.5, 0.6], [0.1, -1.95, 0.58, 0.55],
+    [0.8, -1.85, 0.55, 0.62], [1.45, -1.75, 0.62, 0.8], [2.15, -1.7, 0.5, 0.56], [2.8, -1.8, 0.55, 0.4],
+    [-3.45, -1.75, 0.6, 0.6], [-4.2, -1.8, 0.55, 0.42], [-4.9, -1.75, 0.6, 0.66], [-5.6, -1.8, 0.55, 0.45],
+    [3.55, -1.75, 0.6, 0.66], [4.3, -1.8, 0.55, 0.45], [5.0, -1.75, 0.6, 0.58], [5.7, -1.8, 0.55, 0.4],
+    // smaller stones half buried in front, then pebbles in the grass
+    [-1.62, -1.38, 0.27, 0.56], [-2.35, -1.36, 0.24, 0.5], [1.12, -1.4, 0.26, 0.54], [1.95, -1.34, 0.3, 0.58], [-0.72, -1.45, 0.24, 0.52],
+    [-3.2, -1.36, 0.28, 0.54], [3.0, -1.38, 0.26, 0.52], [4.1, -1.36, 0.28, 0.55], [-4.6, -1.36, 0.27, 0.53],
+    [-1.28, -0.86, 0.12, 0.38], [-1.46, -0.78, 0.07, 0.35], [1.5, -0.8, 0.13, 0.39], [1.3, -0.72, 0.06, 0.345], [2.5, -0.5, 0.11, 0.37], [-2.6, -0.45, 0.12, 0.38],
+  ].map(([x, z, width, height]) => {
+    const geometry = new THREE.SphereGeometry(1, 32, 20), at = geometry.attributes.position, turn = random() * 6, colors = [], color = new THREE.Color();
+    for (let i = 0; i < at.count; i++) {
+      // Soft lumps, so they look worn smooth by the water
+      const px = at.getX(i), py = at.getY(i), pz = at.getZ(i);
+      const push = 1 + 0.07 * Math.sin(px * 2.6 + turn) + 0.06 * Math.sin(py * 3 + pz * 2.2 + turn * 2);
+      at.setXYZ(i, px * push, py * push, pz * push);
+      // Mossy where the stone meets the ground
+      const above = SEA_LEVEL + py * push * height - groundHeight(x, Math.max(z, -1.5));
+      color.copy(MOSS).lerp(STONE, ease(-0.02, 0.2, above + 0.05 * Math.sin(px * 5 + turn)));
+      colors.push(color.r, color.g, color.b);
+    }
+    geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    geometry.computeVertexNormals();
+    const rock = new THREE.Mesh(geometry, material);
+    rock.scale.set(width, height, width * 0.8);
+    rock.position.set(x, SEA_LEVEL, z);
+    rock.rotation.set(0, random() * 6, (random() - 0.5) * 0.3);
+    return rock;
+  });
+}
+
+// Repeatable random numbers, so the scene looks the same on every visit
+function seeded(seed) {
+  return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+}
