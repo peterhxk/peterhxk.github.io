@@ -8,7 +8,7 @@
 
     <link rel="preload" href="{{ '/assets/fonts/schibsted-grotesk-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
     <link href="{{ '/bootstrap-5.2.0-beta1-dist/css/bootstrap.min.css' | relative_url }}" rel="stylesheet">
-    <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {%- if page.layout == 'post' or page.url == '/blog/' %}
     <link rel="stylesheet" href="{{ '/assets/blog.css' | relative_url }}">
     {%- endif %}

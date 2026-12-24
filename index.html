@@ -143,7 +143,8 @@ wide: true
     </section>
   </div>
 </div>
-<script type="module" src="{{ '/assets/js/stage.js' | relative_url }}"></script>
+{% comment %} ?v= changes on every build, so browsers never run an old script with a new page. {% endcomment %}
+<script type="module" src="{{ '/assets/js/stage.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
 <script type="application/ld+json">
 {

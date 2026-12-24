@@ -82,10 +82,11 @@ function setUpPops() {
 }
 
 async function start() {
+  const version = new URL(import.meta.url).search; // load the matching copies of the other scripts
   const [THREE, { buildPeter }, { buildSea, STILL_AT }] = await Promise.all([
     import("../lib/three/three.module.min.js"),
-    import("./peter-model.js"),
-    import("./sea.js"),
+    import(`./peter-model.js${version}`),
+    import(`./sea.js${version}`),
   ]);
   const view = stage.querySelector("[data-view]");
   const label = stage.querySelector("[data-label]");
