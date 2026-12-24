@@ -21,12 +21,13 @@
         <div class="wrap">
             <a class="brand" href="{{ '/' | relative_url }}">{{ site.name }}</a>
             <nav aria-label="Main">
-                {%- comment %} The Blog link appears once a post is published. {% endcomment %}
-                {%- if site.posts.size > 0 or page.url == '/blog/' %}
+                {%- comment %} The Blog link shows whenever the blog page is part of the site. {% endcomment %}
+                {%- assign blog = site.pages | where: "url", "/blog/" | first %}
+                {%- if blog %}
                 <a href="{{ '/blog/' | relative_url }}">Blog</a>
                 {%- endif %}
-                <a href="https://github.com/peterhxk" target="_blank" rel="noopener">GitHub</a>
                 <a href="https://www.linkedin.com/in/peter-huangxinkai/" target="_blank" rel="noopener">LinkedIn</a>
+                <a href="https://github.com/peterhxk" target="_blank" rel="noopener">GitHub</a>
                 <a href="mailto:peterhxk@gmail.com">Email</a>
                 <a class="nav-cv" href="{{ '/docs/Peter_Huang_CV.pdf' | relative_url }}" target="_blank" rel="noopener">CV</a>
             </nav>
