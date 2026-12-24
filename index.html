@@ -1,0 +1,95 @@
+---
+title: Home
+wide: true
+---
+<div class="split">
+  <aside class="stage" data-stage>
+    <div class="stage-view" data-view aria-hidden="true">
+      <img class="stage-poster" src="{{ '/images/model-poster.webp' | relative_url }}" width="700" height="900" alt="">
+      <span class="stage-label" data-label hidden></span>
+    </div>
+    <nav class="parts" aria-label="Sections">
+      <a href="#about" data-part="eyes"><span>Eyes</span> About &amp; vision</a>
+      <a href="#experience" data-part="torso"><span>Heart</span> Experience</a>
+      <a href="#research" data-part="head"><span>Head</span> Research &amp; education</a>
+      <a href="#projects" data-part="hands"><span>Hands</span> Projects</a>
+      <a href="#life" data-part="legs"><span>Legs</span> Outside work</a>
+      <a href="#contact" data-part="mouth"><span>Mouth</span> Get in touch</a>
+    </nav>
+  </aside>
+
+  <div class="content">
+    <section id="about" class="about">
+      <h1>{{ site.name }}</h1>
+      <p class="lead">I am a Computer Engineering student at McGill University with a passion for quantitative research, production data pipelines, and backend distributed systems.</p>
+      <p class="vision"><strong>Where I'm headed:</strong> a career in software engineering, in tech or in quant.</p>
+      <p class="hint" data-hint hidden>Click a part of the 3D me to jump to that section, or drag to turn me around.</p>
+    </section>
+
+    <section id="experience">
+      <h2>Professional experience</h2>
+      {%- for item in site.data.experience %}
+      {% include entry.html item=item %}
+      {%- endfor %}
+    </section>
+
+    <section id="research">
+      <h2>Academic research</h2>
+      {%- for item in site.data.research %}
+      {% include entry.html item=item %}
+      {%- endfor %}
+    </section>
+
+    <section id="education">
+      <h2>Education</h2>
+      {%- for item in site.data.education %}
+      {% include entry.html item=item %}
+      {%- endfor %}
+      <article class="entry">
+        <p class="entry-date"></p>
+        <div class="entry-body">
+          <h3>Certifications</h3>
+          <ul class="points">
+            {%- for cert in site.data.certifications %}
+            <li><a href="{{ cert.link }}" target="_blank" rel="noopener">{{ cert.title }}</a></li>
+            {%- endfor %}
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <section id="projects">
+      <h2>Projects</h2>
+      {%- for item in site.data.projects %}
+      {% include entry.html item=item %}
+      {%- endfor %}
+    </section>
+
+    <section id="teaching">
+      <h2>Teaching</h2>
+      {%- for item in site.data.teaching %}
+      {% include entry.html item=item %}
+      {%- endfor %}
+    </section>
+
+    <section id="life">
+      <h2>Outside work</h2>
+      {% comment %} TODO(Peter): add bouldering or football? {% endcomment %}
+      <p>In my free time, I enjoy <strong>gaming</strong>, playing <strong>basketball</strong> and cooking <strong>homemade cuisine</strong>!</p>
+    </section>
+
+    <section id="contact">
+      <h2>Get in touch</h2>
+      <p class="actions">
+        <a class="button button-solid" href="{{ '/docs/Peter_Huang_CV.pdf' | relative_url }}" target="_blank" rel="noopener">View my CV</a>
+        <a class="button" href="mailto:xinkai.huang@mail.mcgill.ca">Email</a>
+        <a class="button" href="https://www.linkedin.com/in/peter-huangxinkai/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="button" href="https://github.com/peterhxk" target="_blank" rel="noopener">GitHub</a>
+        {%- if site.posts.size > 0 %}
+        <a class="button" href="{{ '/blog/' | relative_url }}">Blog</a>
+        {%- endif %}
+      </p>
+    </section>
+  </div>
+</div>
+<script type="module" src="{{ '/assets/js/stage.js' | relative_url }}"></script>

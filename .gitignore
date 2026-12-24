@@ -13,3 +13,6 @@ _drafts/*-outline.md
 
 # Old CVs, kept locally only
 docs/Archives/
+
+# Original camera photos: they carry GPS location. Publish stripped copies instead.
+images/IMG_*

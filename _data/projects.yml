@@ -1,0 +1,50 @@
+# Projects, best first. "award" is highlighted.
+# Shown on the home page in this order. Text may contain HTML; write & as &amp;.
+- title: "McGill Go"
+  date: "2026"
+  award: "McHacks 2026, 1st Place Overall"
+  tech: "Next.js, FastAPI, Gemini, Selenium, MongoDB"
+  points:
+    - "Full-stack platform improving McGill student experience for exchange program research; <strong>Gemini-powered semantic search</strong> with Selenium scraping, FastAPI backend, and MongoDB"
+  link: "https://devpost.com/software/exchange-v1hmq8"
+  link_text: "View on Devpost"
+
+- title: "NetworkX: Open-Source Contribution"
+  date: "2026"
+  meta: "ALT Heuristic, PR in review"
+  tech: "Python, NetworkX"
+  points:
+    - "Proposed and implemented an <strong>ALT landmark heuristic</strong> (A*, Landmarks, Triangle inequality; Goldberg &amp; Harrelson 2005) for NetworkX's <code>astar_path</code>; <strong>maintainer-endorsed proposal</strong>, PR under review"
+    - "Benchmarked on a 163K-node road network: <strong>85% median query-time reduction</strong> vs. Dijkstra with identical-cost paths"
+  link: "https://github.com/networkx/networkx/pull/8767"
+  link_text: "View pull request #8767"
+
+- title: "ITrackApply Chrome Extension"
+  date: "2025"
+  meta: "35+ users"
+  tech: "AWS Lambda, API Gateway, DynamoDB, Flask, OAuth 2.0, OpenAI, Google Sheets API"
+  points:
+    - "<strong>LLM-powered job application tracker</strong> shipped to the Chrome Web Store, reaching <strong>35+ users</strong>"
+    - "Flask backend on <strong>AWS Lambda</strong> with API Gateway, OAuth 2.0 auth, <strong>real-time DynamoDB sync</strong>, and Google Sheets API integration"
+  link: "https://youtu.be/KrnUM2nuuWE?t=53"
+  link_text: "Watch the demo"
+
+- title: "Online Fashion Store Platform"
+  date: "2026"
+  meta: "Full-Stack, 7-person team"
+  tech: "Java, Spring Boot, Vue.js, PostgreSQL, Gradle, JUnit"
+  points:
+    - "Owned the <strong>ShoppingCart subsystem</strong> of a full-stack e-commerce platform <strong>end-to-end</strong> (REST controller, service layer, DTOs, unit/integration tests) and built 3 Vue.js frontend pages (Order Management, Cart, Order History)"
+    - "Designed <strong>RESTful API contracts</strong> and a JPA domain model with role-based access invariants across the cart-to-order lifecycle"
+  link: "https://github.com/McGill-ECSE321-W26/ecse321-project-06"
+  link_text: "View on GitHub"
+
+- title: "MoodDetector"
+  date: "2025"
+  meta: "ResNet-152, Live Camera Feed"
+  tech: "Python, PyTorch, OpenCV, ResNet-152"
+  points:
+    - "<strong>Fine-tuned ResNet-152</strong> on emotion detection dataset for <strong>real-time facial expression recognition</strong>"
+    - "Implemented <strong>live camera feed integration</strong> with visual effects based on detected emotions"
+  link: "https://github.com/peterhxk/CodeML_Hackathon_2025"
+  link_text: "View on GitHub"

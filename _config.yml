@@ -20,4 +20,4 @@ defaults:
       path: "" # Apply to all files in the project
     values:
       layout: "default" # Use the "default" layout
-      image: /images/profile_pic.jpg # Social preview image, used by jekyll-seo-tag
+      image: /images/social-card.jpg # Social preview image, used by jekyll-seo-tag

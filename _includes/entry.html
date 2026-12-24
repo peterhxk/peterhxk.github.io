@@ -1,0 +1,40 @@
+{%- comment -%}
+  One entry, used by every section: date | organization, role, bullets, tech, link.
+  Pass item (from _data). Bullets after the third fold behind "Show more".
+{%- endcomment -%}
+{%- assign item = include.item -%}
+<article class="entry">
+  <p class="entry-date">{{ item.date | replace: " - ", " - <br>" }}</p>
+  <div class="entry-body">
+    <h3>{{ item.company | default: item.title }}</h3>
+    {%- if item.award %}
+    <p class="entry-sub"><span class="award">{{ item.award }}</span></p>
+    {%- elsif item.company %}
+    <p class="entry-sub">{{ item.title }}</p>
+    {%- elsif item.meta %}
+    <p class="entry-sub">{{ item.meta }}</p>
+    {%- endif %}
+    <ul class="points">
+      {%- for point in item.points limit: 3 %}
+      <li>{{ point }}</li>
+      {%- endfor %}
+    </ul>
+    {%- if item.points.size > 3 %}
+    <details class="rest">
+      <summary><span class="when-closed">Show {{ item.points.size | minus: 3 }} more</span><span class="when-open">Show less</span></summary>
+      <ul class="points">
+        {%- for point in item.points offset: 3 %}
+        <li>{{ point }}</li>
+        {%- endfor %}
+      </ul>
+    </details>
+    {%- endif %}
+    {%- if item.image %}
+    <img class="entry-image" src="{{ item.image | relative_url }}" width="1000" height="1278" loading="lazy" alt="Map of estimated 2025 BIXI traffic on Montreal streets, with the heaviest segments in red around the Plateau and downtown">
+    {%- endif %}
+    {% include tags.html tech=item.tech %}
+    {%- if item.link %}
+    <p class="more"><a href="{{ item.link }}" target="_blank" rel="noopener">{{ item.link_text }}</a></p>
+    {%- endif %}
+  </div>
+</article>
