@@ -237,7 +237,7 @@ export function buildPeter() {
   hit(part.eyes, [0.68, 0.26, 0.1], [0, CY + 0.03, 0.56]);
   hit(part.mouth, [0.46, 0.26, 0.1], [0, CY - 0.27, 0.55]);
   hit(part.heart, [0.3, 0.3, 0.08], [0, 0, 0.03]);
-  hit(waveHand, [0.42, 0.5, 0.3], [-0.17, 0.78, 0.17]);
+  hit(waveHand, [0.95, 0.66, 0.3], [-0.17, 0.78, 0.17]);
   hit(grip, [0.36, 0.5, 0.36], [0, 0.05, 0.02]);
 
   headPivot.add(part.head, part.eyes, part.mouth);

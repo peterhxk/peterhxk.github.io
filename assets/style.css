@@ -56,7 +56,7 @@ a:hover { color: var(--green-deep); }
 /* Home page: sections on the left, model on the right */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 38%); }
 .stage { grid-column: 2; grid-row: 1; position: sticky; top: 60px; display: flex; flex-direction: column; height: calc(100vh - 60px); background: var(--green); }
-.stage-view { background: linear-gradient(var(--green), #a5d8bd 42%); position: relative; overflow: hidden; flex: 1; min-height: 0; touch-action: pan-y; user-select: none; }
+.stage-view { background: linear-gradient(#8fd0c4, #d3ecdc 28%, #fdf1da 46%); position: relative; overflow: hidden; flex: 1; min-height: 0; touch-action: pan-y; user-select: none; }
 .stage-view canvas, .stage-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage-poster { object-fit: cover; }
 .stage-label { position: absolute; z-index: 1; padding: 5px 12px; border-radius: 4px; background: var(--ink); color: #fff; font-size: .9rem; font-weight: 600; white-space: nowrap; pointer-events: none; transform: translate(-50%, -100%); }
