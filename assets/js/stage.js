@@ -122,7 +122,7 @@ async function start() {
     label.hidden = !name || !event;
     if (!label.hidden) {
       const box = view.getBoundingClientRect();
-      label.textContent = linkFor[name].lastChild.textContent.trim();
+      label.textContent = linkFor[name].querySelector("span").textContent;
       label.style.left = `${Math.min(Math.max(event.clientX - box.left, 80), box.width - 80)}px`;
       label.style.top = `${Math.max(event.clientY - box.top - 18, 34)}px`;
     }
