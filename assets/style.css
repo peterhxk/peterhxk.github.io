@@ -65,7 +65,10 @@ a:hover { color: var(--green-deep); }
 .parts a, .parts button { padding: 9px 18px 10px; border: 0; border-left: 4px solid transparent; background: var(--green-deep); color: #fff; font-family: inherit; font-size: .95rem; font-weight: 600; line-height: 1.35; text-align: left; text-decoration: none; }
 .parts span { display: block; color: #a9cbb8; font-size: .82rem; font-weight: 400; }
 .parts a:hover, .parts button:hover, .parts .is-hovered { background: #1a5038; color: #fff; }
-.parts a:last-child { display: grid; align-items: center; }
+.parts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.talk { position: relative; z-index: 1; height: 0; }
+.talk a { position: absolute; right: 14px; bottom: 14px; padding: 7px 14px; border-radius: 6px; background: var(--amber); color: var(--ink); font-size: .9rem; font-weight: 600; text-decoration: none; }
+.talk a:hover { background: #ffd584; color: var(--ink); }
 .parts a[aria-current] { border-left-color: var(--amber); }
 
 /* Pop-ups for the model's body parts */
@@ -79,6 +82,7 @@ a:hover { color: var(--green-deep); }
 .pop li strong { display: block; color: var(--ink); }
 .pop-close { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 1.5rem; line-height: 1; }
 .pop-close:hover { background: rgba(0, 0, 0, .1); }
+.pop-talk { width: min(230px, 100% - 24px); }
 .pop-heart { width: min(320px, 100% - 24px); padding: 0; background: none; box-shadow: none; filter: drop-shadow(0 10px 16px rgba(8, 30, 19, .4)); color: #fff; }
 .pop-heart svg { display: block; width: 100%; fill: #d42a48; }
 .pop-heart p { position: absolute; inset: 21% 15% auto; margin: 0; font-size: 1.12rem; font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; }

@@ -8,15 +8,15 @@ wide: true
       <img class="stage-poster" src="{{ '/images/model-poster.webp' | relative_url }}" width="700" height="900" alt="">
       <span class="stage-label" data-label hidden></span>
     </div>
+    <div class="talk"><a href="#contact" data-talk>Get in touch</a></div>
     <nav class="parts" aria-label="Sections">
       <a href="#about" data-part="eyes"><span>Eyes</span> About &amp; vision</a>
+      <button type="button" data-part="heart" aria-haspopup="dialog"><span>Heart</span> What I love</button>
       <a href="#experience" data-part="hands"><span>Hands</span> Experience</a>
       <a href="#research" data-part="mouth"><span>Mouth</span> Research</a>
       <a href="#education" data-part="head"><span>Head</span> Education</a>
-      <button type="button" data-part="heart" aria-haspopup="dialog"><span>Heart</span> What I love</button>
       <a href="#projects" data-part="torso"><span>Body</span> Projects</a>
       <a href="#life" data-part="legs"><span>Legs</span> Outside work</a>
-      <a href="#contact">Get in touch</a>
     </nav>
 
     {% comment %} Pop-ups for the 3D model. Each opens when its body part is clicked. {% endcomment %}
@@ -50,6 +50,13 @@ wide: true
       <h2>What I've built</h2>
       <ul>{% for item in site.data.projects %}<li><strong>{{ item.title }}</strong> {{ item.award | default: item.meta }}</li>{% endfor %}</ul>
       <a class="pop-go" href="#projects">See my projects</a>
+    </div>
+    <div class="pop pop-talk" data-pop="contact" role="dialog" aria-label="Get in touch" tabindex="-1" hidden>
+      <h2>Get in touch</h2>
+      <p><a href="mailto:peterhxk@gmail.com">peterhxk@gmail.com</a></p>
+      <p><a href="https://www.linkedin.com/in/peter-huangxinkai/" target="_blank" rel="noopener">LinkedIn</a></p>
+      <p><a href="https://github.com/peterhxk" target="_blank" rel="noopener">GitHub</a></p>
+      <p><a href="{{ '/docs/Peter_Huang_CV.pdf' | relative_url }}" target="_blank" rel="noopener">View my CV</a></p>
     </div>
     <div class="pop pop-heart" data-pop="heart" role="dialog" aria-label="What I love" tabindex="-1" hidden>
       <svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 88C20 65 3 48 3 27 3 12 14 3 27 3c10 0 18 5 23 14C55 8 63 3 73 3c13 0 24 9 24 24 0 21-17 38-47 61Z"/></svg>

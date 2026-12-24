@@ -41,6 +41,19 @@ function setUpPops() {
   }
   const heart = stage.querySelector("button[data-part]");
   heart.addEventListener("click", () => open(heart.dataset.part, undefined, undefined, heart));
+  // A plain link to the contact section when this script is off
+  const talk = stage.querySelector("[data-talk]");
+  talk.setAttribute("role", "button");
+  talk.setAttribute("aria-haspopup", "dialog");
+  talk.addEventListener("click", (event) => {
+    event.preventDefault();
+    if (current?.dataset.pop === "contact") return close();
+    const box = view.getBoundingClientRect();
+    open("contact", box.width, talk.getBoundingClientRect().top - box.top + 8, talk);
+  });
+  talk.addEventListener("keydown", (event) => {
+    if (event.key === " ") { event.preventDefault(); talk.click(); }
+  });
   stage.querySelectorAll(".parts a").forEach((link) => link.addEventListener("click", close));
   addEventListener("keydown", (event) => event.key === "Escape" && close());
   return { open, close };
