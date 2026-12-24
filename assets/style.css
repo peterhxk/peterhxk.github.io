@@ -65,11 +65,8 @@ a:hover { color: var(--green-deep); }
 .parts a, .parts button { padding: 9px 18px 10px; border: 0; border-left: 4px solid transparent; background: var(--green-deep); color: #fff; font-family: inherit; font-size: .95rem; font-weight: 600; line-height: 1.35; text-align: left; text-decoration: none; }
 .parts span { display: block; color: #a9cbb8; font-size: .82rem; font-weight: 400; }
 .parts a:hover, .parts button:hover, .parts .is-hovered { background: #1a5038; color: #fff; }
-.parts a:last-child { display: grid; align-items: center; }
 .talk { position: relative; z-index: 1; height: 0; }
 .talk a { position: absolute; right: 14px; bottom: 14px; padding: 7px 14px; border-radius: 6px; background: var(--amber); color: var(--ink); font-size: .9rem; font-weight: 600; text-decoration: none; }
-.talk button { position: absolute; left: 14px; bottom: 14px; padding: 7px 14px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font: inherit; font-size: .9rem; }
-.talk button:not(:focus-visible) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .talk a:hover { background: #ffd584; color: var(--ink); }
 .parts a[aria-current] { border-left-color: var(--amber); }
 
