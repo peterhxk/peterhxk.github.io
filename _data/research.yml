@@ -1,4 +1,4 @@
-# Academic research, newest first. "image" shows under the bullets.
+# Academic research, newest first.
 # Shown on the home page in this order. Text may contain HTML; write & as &amp;.
 - title: "Student ML Researcher, NSERC USRA"
   company: "Concordia University"
@@ -10,7 +10,6 @@
     - "Routed <strong>14,197,540 BIXI trips</strong> from 2025 (537,918 unique origin-destination pairs) over a Montreal bike and walk graph of <strong>163,769 nodes and 514,387 edges</strong>"
     - "Benchmarked Dijkstra, A*, and ALT on the real workload; ALT <strong>saves an estimated 54 hours</strong> over Dijkstra on the full pipeline"
     - "Developed <strong>anomaly detection models</strong> using logistic regression and decision trees to predict Montreal events; the La Ronde fireworks classifier reaches <strong>0.94 precision and 0.94 recall</strong> (31 of 33 shows, 2022-2025)"
-  image: "/assets/bixi/flow-heatmap-crop.webp"
   link: "https://github.com/peterhxk/BIXIMapping"
   link_text: "BIXIMapping on GitHub"
 

@@ -67,8 +67,8 @@ a:hover { color: var(--green-deep); }
 .parts a:hover, .parts a.is-hovered { background: #1a5038; color: #fff; }
 .parts a[aria-current] { border-left-color: var(--amber); }
 
-.content { grid-column: 1; grid-row: 1; width: 100%; max-width: 920px; margin-inline: auto; padding: 0 clamp(24px, 5vw, 72px) 72px; }
-.content section { padding-top: 52px; }
+.content { grid-column: 1; grid-row: 1; padding-bottom: 72px; }
+.content section { --side: max(clamp(24px, 5vw, 72px), (100% - 776px) / 2); padding: 52px var(--side) 0; }
 .content h1 { margin: 0 0 16px; font-size: clamp(2.6rem, 5vw, 3.6rem); letter-spacing: -.03em; }
 .content h2 { margin: 0 0 8px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); font-size: 1.65rem; letter-spacing: -.015em; }
 .content h2 + p { margin-top: 20px; }
@@ -96,11 +96,23 @@ article.entry .entry-body { padding-right: 0; }
 .points li { margin-bottom: 7px; }
 .points li::marker { color: var(--green); }
 .points:last-child { margin-bottom: 0; }
-.entry-image { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; margin: 4px 0 18px; border-radius: 6px; background: #0d0d0d; object-fit: cover; object-position: 50% 58%; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .tags li { padding: 2px 9px; border-radius: 4px; background: var(--tint); color: var(--green-deep); font-size: .84rem; font-weight: 500; }
 .more { margin: 14px 0 0; }
 .entry code { color: var(--green-text); }
+
+/* Academic research: black, matching the background of the BIXI map */
+.content .dark { margin-top: 56px; padding-bottom: 40px; background: #0d0d0d; color: #ececea; }
+.dark h2 { border-color: #ececea; }
+.map { margin: 0 calc(var(--side) * -1); }
+.map img { display: block; width: 100%; height: auto; }
+.map figcaption { padding: 4px var(--side) 12px; color: #a9aeaa; font-size: .9rem; }
+.dark .entry { border-color: #333734; }
+.dark .entry-date, .dark .entry-sub { color: #a9aeaa; }
+.dark a, .dark summary.entry-row::after, .dark summary.entry-row:hover .entry-title { color: var(--amber); }
+.dark a:hover { color: #ffd584; }
+.dark .points li::marker { color: var(--amber); }
+.dark .tags li { background: #262a27; color: #e4e8e5; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .button { padding: 10px 20px; border: 1.5px solid var(--green); border-radius: 6px; text-decoration: none; transition: background .15s, color .15s; }
@@ -120,7 +132,7 @@ article.entry .entry-body { padding-right: 0; }
   .stage, .content { grid-column: 1; grid-row: auto; }
   .stage { position: static; height: auto; }
   .stage-view { flex: none; height: min(56vh, 460px); }
-  .content { padding-inline: 20px; }
+  .content section { --side: 20px; }
   .footer-links { margin-left: 0 !important; }
 }
 

@@ -22,6 +22,7 @@ wide: true
     <section id="about" class="about">
       <h1>{{ site.name }}</h1>
       <p class="lead">I am a Computer Engineering student at McGill University with a passion for quantitative research, production data pipelines, and backend distributed systems.</p>
+      <p class="vision">I've worked in large organizations like Transport Canada and in small teams like the seven people at Drakkar Capital. I can collaborate on big projects with people from different backgrounds, or handle a project end to end on my own.</p>
       <p class="vision"><strong>Where I'm headed:</strong> a career in tech as a software engineer, or in quant, whether in research, trading, or engineering.</p>
       <p class="hint" data-hint hidden>Click a part of the 3D me to jump to that section, or drag to turn me around.</p>
     </section>
@@ -33,8 +34,12 @@ wide: true
       {%- endfor %}
     </section>
 
-    <section id="research">
+    <section id="research" class="dark">
       <h2>Academic research</h2>
+      <figure class="map">
+        <img src="{{ '/assets/bixi/flow-heatmap-wide.webp' | relative_url }}" width="1400" height="815" loading="lazy" alt="Map of estimated 2025 BIXI traffic on Montreal streets, with the heaviest segments in red around the Plateau and downtown">
+        <figcaption>Estimated BIXI traffic on Montreal's streets in 2025, from my Concordia research. Red is busiest.</figcaption>
+      </figure>
       {%- for item in site.data.research %}
       {% include entry.html item=item fold=true %}
       {%- endfor %}

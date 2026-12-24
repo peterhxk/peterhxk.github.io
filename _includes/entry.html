@@ -23,9 +23,6 @@
     <li>{{ point }}</li>
     {%- endfor %}
   </ul>
-  {%- if item.image %}
-  <img class="entry-image" src="{{ item.image | relative_url }}" width="1000" height="1278" loading="lazy" alt="Map of estimated 2025 BIXI traffic on Montreal streets, with the heaviest segments in red around the Plateau and downtown">
-  {%- endif %}
   {% include tags.html tech=item.tech %}
   {%- if item.link %}
   <p class="more"><a href="{{ item.link }}" target="_blank" rel="noopener">{{ item.link_text }}</a></p>
