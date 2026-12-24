@@ -80,9 +80,10 @@ function setUpPops() {
 }
 
 async function start() {
-  const [THREE, { buildPeter }] = await Promise.all([
+  const [THREE, { buildPeter }, { buildSea, STILL_AT }] = await Promise.all([
     import("../lib/three/three.module.min.js"),
     import("./peter-model.js"),
+    import("./sea.js"),
   ]);
   const view = stage.querySelector("[data-view]");
   const label = stage.querySelector("[data-label]");
@@ -106,10 +107,8 @@ async function start() {
   Object.assign(key.shadow.camera, { left: -3, right: 3, bottom: -3, top: 5 });
   key.shadow.normalBias = 0.03;
   scene.add(key);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(1.5, 64), new THREE.MeshStandardMaterial({ color: 0x55ab7c, roughness: 1 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  scene.add(floor);
+  const sea = buildSea();
+  scene.add(sea.root);
 
   const peter = buildPeter();
   scene.add(peter.root);
@@ -245,6 +244,7 @@ async function start() {
       peter.lids.forEach((eye) => (eye.scale.y = blink));
     }
     peter.root.rotation.y = yaw;
+    sea.update(still.matches ? STILL_AT : t, renderer.domElement.height);
     renderer.render(scene, camera);
   }
   const loop = () => renderer.setAnimationLoop(visible && !document.hidden && !still.matches ? render : null);
