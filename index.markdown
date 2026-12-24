@@ -30,33 +30,31 @@ I am a Computer Engineering student at McGill University with a passion in Cloud
 {% capture drakkar_content %}
 
 <ul>
-  <li>Engineered multithreaded C++ pipelines fetching from short-interest vendor APIs with an 80-worker pool; optimized processing until latency was I/O-bound and evaluated signal significance with decision trees and Spearman correlation</li>
-  <li>Implemented caching and change detection, consolidated CSV output through a single writer, and delivered updates via SFTP to support near-real-time data consumption</li>
-  <li>Built a Lua Wireshark dissector to decode market-data packets against venue specifications and a script to convert historical PCAP captures into domain-specific CSV files</li>
-  <li>Developed an end-to-end filings classification and backtesting pipeline using FinBERT and LLMs; added language detection and English-only filtering to eliminate duplicate English/French filings</li>
-  <li>Analyzed SIP consolidated NA equity and ETF data with PySpark, bucketing trading sessions by market cap to quantify venue concentration, on-off-exchange share, spreads, and block flow; informing optimized overnight routing execution</li>
+  <li>Implemented Lua-based PCAP dissector for Wireshark to decode market books, enabling real-time data streams</li>
+  <li>Engineered multithreaded C++ pipelines fetching from short-interest vendor APIs; evaluated forward-return signal significance with decision tree models and Spearman correlation</li>
+  <li>Developed end-to-end NLP pipeline processing SEDAR filings using FinBERT and LLM-based classification; engineered multi-factor filtering and backtesting framework generating 500 bps excess return</li>
+  <li>Backtested four event-driven index-inclusion strategies (closing-auction reversal on forced tracker flow, momentum long/short on removals), reaching +205 bps mean per date at 78% win rate and IR 3.13 on the momentum book; built a rule-based reference-date predictor (5/5 removals correct on June 2026 rebalance) and cross-validated across S&amp;P 500 and DJIA</li>
 </ul>
 {% endcapture %}
 {% include experience-block.html 
    title="Hedge Fund Programmer Intern" 
    company="Drakkar Capital" 
    date="Jan 2026 - Aug 2026" 
-   tech="C++, Python, PySpark, FinBERT, LLMs, Lua, Wireshark"
+   tech="C++, Python, FinBERT, LLMs, Lua, Wireshark"
    content=drakkar_content %}
 
 {% capture transport_content %}
 
 <ul>
-  <li>Shipped production ETL pipelines processing millions of financial records on Azure Databricks and Data Factory, including DOCX ingestion; replaced string-based parsing with structured JSON, cutting runtime by 90%</li>
-  <li>Contributed to Azure workspace consolidation by adapting legacy scripts into reusable jobs; supported workspace decommissioning, cluster and warehouse management, and IAM access controls</li>
-  <li>Automated task creation from department work orders, designed LLM-driven ingestion for categorization, deduplication, and evaluation, and built Power BI dashboards for multiple business units</li>
+  <li>Shipped production ETL pipelines processing millions of financial records using PySpark on Azure Databricks, delivering a real-time Power BI dashboard; deployed a DOCX document ingestion pipeline; optimized an existing data pipeline from string-based parsing to structured JSON, cutting runtime by 90%</li>
+  <li>Deployed automatic task creation from department work orders and designed an LLM-driven ingestion pipeline for categorization, deduplication, and evaluation; built production Power BI dashboards used across multiple business units</li>
 </ul>
 {% endcapture %}
 {% include experience-block.html 
    title="Data Engineer Intern" 
    company="Transport Canada" 
    date="Sept 2025 - Dec 2025" 
-   tech="Azure Databricks, Azure Data Factory, Azure DevOps, Power BI, Git, SQL, Python"
+   tech="PySpark, Azure Databricks, Azure Data Factory, Azure DevOps, Power BI, Git, SQL, Python"
    content=transport_content %}
 
 {% capture ailab_content %}
