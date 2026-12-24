@@ -1,0 +1,12 @@
+# Build output and local gems
+_site/
+vendor/
+.bundle/
+.jekyll-cache/
+.sass-cache/
+
+# macOS
+.DS_Store
+
+# Private planning notes (this repo is public)
+_drafts/*-outline.md

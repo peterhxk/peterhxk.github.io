@@ -2,7 +2,8 @@ title: Peter Huang
 email: peterhxk@gmail.com
 name: "Peter Huang"
 description: >-
-  Home Page
+  A personal website for Peter Huang, a Computer Engineering student at McGill University.
+author: Peter Huang
 baseurl: ""
 url: "https://peterhxk.github.io"
 github_username: peterhxk
@@ -19,3 +20,4 @@ defaults:
       path: "" # Apply to all files in the project
     values:
       layout: "default" # Use the "default" layout
+      image: /images/profile_pic.jpg # Social preview image, used by jekyll-seo-tag
