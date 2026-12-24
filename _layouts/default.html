@@ -12,7 +12,9 @@
     {%- if page.layout == 'post' or page.url == '/blog/' %}
     <link rel="stylesheet" href="{{ '/assets/blog.css' | relative_url }}">
     {%- endif %}
-    <link rel="icon" href="{{ '/images/ramen_png.ico' | relative_url }}">
+    <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="48x48">
+    <link rel="icon" href="{{ '/images/icon-192.png' | relative_url }}" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="{{ '/images/apple-touch-icon.png' | relative_url }}">
 </head>
 
 <body>
