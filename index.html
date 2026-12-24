@@ -22,21 +22,21 @@ wide: true
     <section id="about" class="about">
       <h1>{{ site.name }}</h1>
       <p class="lead">I am a Computer Engineering student at McGill University with a passion for quantitative research, production data pipelines, and backend distributed systems.</p>
-      <p class="vision"><strong>Where I'm headed:</strong> a career in software engineering, in tech or in quant.</p>
+      <p class="vision"><strong>Where I'm headed:</strong> a career in tech as a software engineer, or in quant, whether in research, trading, or engineering.</p>
       <p class="hint" data-hint hidden>Click a part of the 3D me to jump to that section, or drag to turn me around.</p>
     </section>
 
     <section id="experience">
       <h2>Professional experience</h2>
       {%- for item in site.data.experience %}
-      {% include entry.html item=item %}
+      {% include entry.html item=item fold=true %}
       {%- endfor %}
     </section>
 
     <section id="research">
       <h2>Academic research</h2>
       {%- for item in site.data.research %}
-      {% include entry.html item=item %}
+      {% include entry.html item=item fold=true %}
       {%- endfor %}
     </section>
 
@@ -46,9 +46,8 @@ wide: true
       {% include entry.html item=item %}
       {%- endfor %}
       <article class="entry">
-        <p class="entry-date"></p>
+        <div class="entry-row"><span class="entry-date"></span><span class="entry-head"><strong class="entry-title">Certifications</strong></span></div>
         <div class="entry-body">
-          <h3>Certifications</h3>
           <ul class="points">
             {%- for cert in site.data.certifications %}
             <li><a href="{{ cert.link }}" target="_blank" rel="noopener">{{ cert.title }}</a></li>
@@ -61,14 +60,7 @@ wide: true
     <section id="projects">
       <h2>Projects</h2>
       {%- for item in site.data.projects %}
-      {% include entry.html item=item %}
-      {%- endfor %}
-    </section>
-
-    <section id="teaching">
-      <h2>Teaching</h2>
-      {%- for item in site.data.teaching %}
-      {% include entry.html item=item %}
+      {% include entry.html item=item fold=true %}
       {%- endfor %}
     </section>
 

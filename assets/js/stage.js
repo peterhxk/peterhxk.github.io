@@ -117,8 +117,8 @@ async function start() {
     link.addEventListener("blur", () => hover(null));
   });
 
-  // Mark the section being read. Education and Teaching have no body part, so they keep a neighbour's.
-  const partOf = { education: "head", teaching: "hands" };
+  // Mark the section being read. Education has no body part of its own, so it shares the head.
+  const partOf = { education: "head" };
   links.forEach((link) => (partOf[link.hash.slice(1)] = link.dataset.part));
   const sections = Object.keys(partOf).map((id) => document.getElementById(id))
     .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
