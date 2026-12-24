@@ -58,8 +58,8 @@ export function buildPeter() {
   const tie = mat("tie", "tie", { roughness: 0.45, side: THREE.DoubleSide });
   const buckle = mat("buckle", "buckle", { metalness: 0.7, roughness: 0.3 });
   add(part.torso, new THREE.LatheGeometry(smooth, 44), shirt, null, [1, 1, DEPTH]);
-  add(part.torso, new THREE.CylinderGeometry(0.446, 0.446, 0.11, 40, 1, true), mat("belt", "tie", { roughness: 0.4 }), [0, 1.53, 0], [1, 1, DEPTH]);
-  add(part.torso, new THREE.BoxGeometry(0.15, 0.1, 0.03), buckle, [0, 1.53, 0.292]);
+  add(part.legs, new THREE.CylinderGeometry(0.446, 0.446, 0.11, 40, 1, true), mat("belt", "tie", { roughness: 0.4 }), [0, 1.53, 0], [1, 1, DEPTH]);
+  add(part.legs, new THREE.BoxGeometry(0.15, 0.1, 0.03), buckle, [0, 1.53, 0.292]);
 
   // A strip that follows the curve of the chest: used for the tie and the shirt front.
   const strip = (top, bottom, width, lift) => {
