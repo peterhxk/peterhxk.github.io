@@ -62,10 +62,27 @@ a:hover { color: var(--green-deep); }
 .stage-label { position: absolute; z-index: 1; padding: 5px 12px; border-radius: 4px; background: var(--ink); color: #fff; font-size: .9rem; font-weight: 600; white-space: nowrap; pointer-events: none; transform: translate(-50%, -100%); }
 .stage-label[hidden] { display: none; }
 .parts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #2a5540; }
-.parts a { padding: 10px 18px 11px; border-left: 4px solid transparent; background: var(--green-deep); color: #fff; font-size: .95rem; line-height: 1.35; text-decoration: none; }
-.parts a span { display: block; color: #a9cbb8; font-size: .82rem; font-weight: 400; }
-.parts a:hover, .parts a.is-hovered { background: #1a5038; color: #fff; }
+.parts a, .parts button { padding: 9px 18px 10px; border: 0; border-left: 4px solid transparent; background: var(--green-deep); color: #fff; font-family: inherit; font-size: .95rem; font-weight: 600; line-height: 1.35; text-align: left; text-decoration: none; }
+.parts span { display: block; color: #a9cbb8; font-size: .82rem; font-weight: 400; }
+.parts a:hover, .parts button:hover, .parts .is-hovered { background: #1a5038; color: #fff; }
 .parts a[aria-current] { border-left-color: var(--amber); }
+
+/* Pop-ups for the model's body parts */
+.pop { position: absolute; z-index: 2; width: min(290px, 100% - 24px); padding: 18px 20px; border-radius: 8px; background: #fff; box-shadow: 0 10px 30px rgba(8, 30, 19, .35); font-size: .95rem; line-height: 1.45; animation: pop .16s ease-out; }
+.pop[hidden] { display: none; }
+.pop:focus { outline: none; }
+.pop h2 { margin: 0 28px 10px 0; font-size: 1.15rem; }
+.pop p { margin: 0 0 12px; }
+.pop ul { margin: 0 0 12px; padding: 0; list-style: none; }
+.pop li { margin-bottom: 8px; color: var(--muted); }
+.pop li strong { display: block; color: var(--ink); }
+.pop-close { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 1.5rem; line-height: 1; }
+.pop-close:hover { background: rgba(0, 0, 0, .1); }
+.pop-heart { width: min(320px, 100% - 24px); padding: 0; background: none; box-shadow: none; filter: drop-shadow(0 10px 16px rgba(8, 30, 19, .4)); color: #fff; }
+.pop-heart svg { display: block; width: 100%; fill: #d42a48; }
+.pop-heart p { position: absolute; inset: 21% 15% auto; margin: 0; font-size: 1.12rem; font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; }
+.pop-heart .pop-close { top: 9%; right: 9%; }
+@keyframes pop { from { opacity: 0; transform: scale(.92); } }
 
 .content { grid-column: 1; grid-row: 1; padding-bottom: 72px; }
 .content section { --side: max(clamp(24px, 5vw, 72px), (100% - 776px) / 2); padding: 52px var(--side) 0; }
@@ -131,7 +148,7 @@ article.entry .entry-body { padding-right: 0; }
 @media (max-width: 860px) {
   .split { grid-template-columns: minmax(0, 1fr); }
   .stage, .content { grid-column: 1; grid-row: auto; }
-  .stage { position: static; height: auto; }
+  .stage { position: relative; top: 0; height: auto; }
   .stage-view { flex: none; height: min(56vh, 460px); }
   .content section { --side: 20px; }
   .footer-links { margin-left: 0 !important; }
@@ -144,7 +161,7 @@ article.entry .entry-body { padding-right: 0; }
   .topbar nav a { padding: 10px 6px; font-size: .9rem; }
   .topbar .nav-cv { margin-left: 0; padding: 6px 14px; }
   html { scroll-padding-top: 100px; }
-  .parts a { padding-inline: 14px 8px; }
+  .parts a, .parts button { padding-inline: 14px 8px; }
   .entry-row { grid-template-columns: minmax(0, 1fr); gap: 2px 16px; }
   summary.entry-row { grid-template-columns: minmax(0, 1fr) 24px; }
   summary.entry-row::after { grid-column: 2; grid-row: 1 / span 2; }
@@ -153,10 +170,10 @@ article.entry .entry-body { padding-right: 0; }
 }
 
 @media (max-height: 640px) and (min-width: 861px) {
-  .parts a span { display: none; }
+  .parts span { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  * { transition: none !important; }
+  * { transition: none !important; animation: none !important; }
 }

@@ -1,7 +1,50 @@
-// Runs the 3D model on the home page. The section links beside it are plain anchors,
-// so the page works fully without this script or without WebGL (a still image shows instead).
+// Runs the 3D model on the home page and the pop-ups for its body parts.
+// The section links are plain anchors, so the page works without this script, and the
+// pop-ups work without WebGL (a still image shows instead of the model).
 const stage = document.querySelector("[data-stage]");
+const pops = stage ? setUpPops() : null;
 if (stage) start().catch((error) => console.warn("3D model unavailable, showing the still image.", error));
+
+function setUpPops() {
+  const view = stage.querySelector("[data-view]");
+  const all = [...stage.querySelectorAll("[data-pop]")];
+  let current = null, returnTo = null;
+  const close = () => {
+    if (!current) return;
+    const hadFocus = current.contains(document.activeElement);
+    current.hidden = true;
+    current = null;
+    if (hadFocus) returnTo?.focus({ preventScroll: true });
+  };
+  // x and y are where to point, in pixels inside the model's view
+  const open = (name, x = view.clientWidth * 0.5, y = view.clientHeight * 0.4, from = null) => {
+    close();
+    current = all.find((pop) => pop.dataset.pop === name);
+    if (!current) return;
+    returnTo = from;
+    current.hidden = false;
+    const { offsetWidth: w, offsetHeight: h } = current, room = view.clientHeight - h - 12;
+    const top = y + 20 <= room ? y + 20 : y - h - 20;
+    current.style.left = `${Math.max(12, Math.min(x - w / 2, view.clientWidth - w - 12))}px`;
+    current.style.top = `${Math.max(12, Math.min(top, room))}px`;
+    current.focus({ preventScroll: true });
+  };
+  for (const pop of all) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "pop-close";
+    button.setAttribute("aria-label", "Close");
+    button.textContent = "\u00d7";
+    button.addEventListener("click", close);
+    pop.append(button);
+    pop.querySelector(".pop-go")?.addEventListener("click", close);
+  }
+  const heart = stage.querySelector("button[data-part]");
+  heart.addEventListener("click", () => open(heart.dataset.part, undefined, undefined, heart));
+  stage.querySelectorAll(".parts a").forEach((link) => link.addEventListener("click", close));
+  addEventListener("keydown", (event) => event.key === "Escape" && close());
+  return { open, close };
+}
 
 async function start() {
   const [THREE, { buildPeter }] = await Promise.all([
@@ -11,6 +54,7 @@ async function start() {
   const view = stage.querySelector("[data-view]");
   const label = stage.querySelector("[data-label]");
   const links = [...stage.querySelectorAll("[data-part]")];
+  const sectionLinks = [...stage.querySelectorAll(".parts a")];
   const linkFor = Object.fromEntries(links.map((link) => [link.dataset.part, link]));
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -46,7 +90,7 @@ async function start() {
     glow[name].forEach((material) => material.emissive.set(0xf5b335));
   }
 
-  let hovered = null, active = "eyes", yaw = 0, targetYaw = 0, drag = null, visible = true;
+  let hovered = null, active = "about", yaw = 0, targetYaw = 0, drag = null, visible = true;
   const pointer = new THREE.Vector2(), look = new THREE.Vector2(), raycaster = new THREE.Raycaster();
 
   const partAt = (event) => {
@@ -55,16 +99,16 @@ async function start() {
     raycaster.setFromCamera(pointer, camera);
     let node = raycaster.intersectObject(peter.root, true)[0]?.object;
     while (node && !peter.parts[node.name]) node = node.parent;
-    return node?.name ?? null;
+    return linkFor[node?.name] ? node.name : null; // the shirt itself does nothing
   };
   const paint = () => {
     for (const [name, materials] of Object.entries(glow)) {
       const strength = name === hovered ? 0.3 : 0;
       materials.forEach((material) => (material.emissiveIntensity = strength));
     }
-    links.forEach((link) => {
-      link.classList.toggle("is-hovered", link.dataset.part === hovered);
-      if (link.dataset.part === active) link.setAttribute("aria-current", "true");
+    links.forEach((link) => link.classList.toggle("is-hovered", link.dataset.part === hovered));
+    sectionLinks.forEach((link) => {
+      if (link.hash === `#${active}`) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
     });
     view.style.cursor = drag ? "grabbing" : hovered ? "pointer" : "grab";
@@ -105,7 +149,11 @@ async function start() {
     const wasClick = drag && drag.moved <= 5 && Math.abs(event.clientY - drag.y) <= 8;
     drag = null;
     const name = wasClick && partAt(event);
-    if (name) linkFor[name].click();
+    if (name) {
+      const box = view.getBoundingClientRect();
+      label.hidden = true;
+      pops.open(name, event.clientX - box.left, event.clientY - box.top);
+    } else if (wasClick) pops.close();
     paint();
   });
   view.addEventListener("pointercancel", () => { drag = null; paint(); });
@@ -117,15 +165,12 @@ async function start() {
     link.addEventListener("blur", () => hover(null));
   });
 
-  // Mark the section being read. Education has no body part of its own, so it shares the head.
-  const partOf = { education: "head" };
-  links.forEach((link) => (partOf[link.hash.slice(1)] = link.dataset.part));
-  const sections = Object.keys(partOf).map((id) => document.getElementById(id))
-    .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  // Mark the section being read
+  const sections = [...document.querySelectorAll(".content section[id]")];
   const markSection = () => {
     const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
     const current = atEnd ? sections.at(-1) : sections.findLast((section) => section.getBoundingClientRect().top < innerHeight * 0.25) ?? sections[0];
-    if (partOf[current.id] !== active) { active = partOf[current.id]; paint(); }
+    if (current.id !== active) { active = current.id; paint(); }
   };
   addEventListener("scroll", markSection, { passive: true });
 
@@ -153,6 +198,8 @@ async function start() {
       peter.parts.torso.scale.y = 1 + Math.sin(t * 1.8) * 0.004;
       peter.headPivot.rotation.y += (look.x * 0.32 - peter.headPivot.rotation.y) * 0.07;
       peter.headPivot.rotation.x += (-look.y * 0.12 - peter.headPivot.rotation.x) * 0.07;
+      const pulse = 1 + Math.max(0, Math.sin(t * 5)) ** 6 * 0.12;
+      peter.parts.heart.scale.set(pulse, pulse, 1);
       const beat = t % 7, wave = beat < 2.4 ? Math.sin(beat * 7.8) * Math.sin((beat / 2.4) * Math.PI) * 0.26 : 0;
       peter.wave.forEach((group) => (group.rotation.z = wave));
       const blink = t % 4.3 < 0.13 ? 0.12 : 1;

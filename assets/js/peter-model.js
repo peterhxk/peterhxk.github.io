@@ -1,10 +1,10 @@
 // A stylized low-poly Peter, built from simple shapes (no model file to download).
-// Each clickable region is a named group: head, eyes, mouth, torso, hands, legs.
+// Each clickable region is a named group: head, eyes, mouth, heart, hands, legs (and torso, which only holds the shirt).
 import * as THREE from "../lib/three/three.module.min.js";
 
 const COLORS = {
   skin: 0xe9b48f, skinShade: 0xdfa27e, hair: 0x2b211c, shirt: 0xf6f7f5, shirtShade: 0xe3e7e4,
-  black: 0x1b1c1f, tie: 0x141518, buckle: 0xb9bcc0, lip: 0xb9605a, drink: 0xd9568c, glass: 0xffffff,
+  black: 0x1b1c1f, tie: 0x141518, buckle: 0xb9bcc0, lip: 0xb9605a, heart: 0xe0314f, drink: 0xd9568c, glass: 0xffffff,
 };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -12,7 +12,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export function buildPeter() {
   const root = new THREE.Group();
   const part = {};
-  for (const name of ["head", "eyes", "mouth", "torso", "hands", "legs"]) {
+  for (const name of ["head", "eyes", "mouth", "torso", "heart", "hands", "legs"]) {
     part[name] = new THREE.Group();
     part[name].name = name;
   }
@@ -84,6 +84,17 @@ export function buildPeter() {
   add(part.torso, strip(2.66, 1.6, () => 0.13, 0.008), shirtDetail);
   add(part.torso, strip(2.62, 1.62, (t) => (t > 0.9 ? 0.2 * (1 - t) * 10 : 0.095 + 0.115 * t), 0.03), tie);
   add(part.torso, new THREE.CylinderGeometry(0.085, 0.055, 0.13, 4), tie, [0, 2.665, 0.315], [1, 1, 0.7], [-0.45, Math.PI / 4, 0]);
+
+  // Heart outline on his left chest, following the curve of the shirt
+  const HEART = { x: 0.215, y: 2.4 };
+  const onChest = (x, y, lift) => V(x, y, DEPTH * Math.sqrt(Math.max(radiusAt(y) ** 2 - x * x, 0)) + lift);
+  const heartLine = Array.from({ length: 40 }, (_, i) => {
+    const t = (i / 40) * Math.PI * 2;
+    const x = 16 * Math.sin(t) ** 3, y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    return onChest(HEART.x + x * 0.0078, HEART.y + y * 0.0078, 0.012).sub(onChest(HEART.x, HEART.y, 0));
+  });
+  part.heart.position.copy(onChest(HEART.x, HEART.y, 0));
+  add(part.heart, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(heartLine, true), 90, 0.0155, 10, true), mat("heart", "heart", { roughness: 0.4 }));
 
   // Neck and collar
   add(part.torso, new THREE.CylinderGeometry(0.165, 0.185, 0.3, 22), mat("neck", "skinShade"), [0, 2.9, 0]);
@@ -225,10 +236,11 @@ export function buildPeter() {
   };
   hit(part.eyes, [0.68, 0.26, 0.1], [0, CY + 0.03, 0.56]);
   hit(part.mouth, [0.42, 0.18, 0.1], [0, CY - 0.27, 0.55]);
+  hit(part.heart, [0.3, 0.3, 0.08], [0, 0, 0.03]);
   hit(waveHand, [0.42, 0.5, 0.3], [-0.17, 0.78, 0.17]);
   hit(grip, [0.36, 0.5, 0.36], [0, 0.05, 0.02]);
 
   headPivot.add(part.head, part.eyes, part.mouth);
-  root.add(part.legs, part.torso, part.hands, headPivot);
+  root.add(part.legs, part.torso, part.heart, part.hands, headPivot);
   return { root, parts: part, headPivot, wave: [waveArm, waveHand], lids };
 }

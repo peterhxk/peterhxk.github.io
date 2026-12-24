@@ -10,12 +10,46 @@ wide: true
     </div>
     <nav class="parts" aria-label="Sections">
       <a href="#about" data-part="eyes"><span>Eyes</span> About &amp; vision</a>
-      <a href="#experience" data-part="torso"><span>Heart</span> Experience</a>
-      <a href="#research" data-part="head"><span>Head</span> Research &amp; education</a>
-      <a href="#projects" data-part="hands"><span>Hands</span> Projects</a>
+      <a href="#experience" data-part="hands"><span>Hands</span> Experience</a>
+      <a href="#research" data-part="mouth"><span>Mouth</span> Research</a>
+      <a href="#education" data-part="head"><span>Head</span> Education</a>
       <a href="#life" data-part="legs"><span>Legs</span> Outside work</a>
-      <a href="#contact" data-part="mouth"><span>Mouth</span> Get in touch</a>
+      <button type="button" data-part="heart" aria-haspopup="dialog"><span>Heart</span> What I love</button>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Get in touch</a>
     </nav>
+
+    {% comment %} Pop-ups for the 3D model. Each opens when its body part is clicked. {% endcomment %}
+    <div class="pop" data-pop="eyes" role="dialog" aria-label="About and vision" tabindex="-1" hidden>
+      <h2>Where I'm headed</h2>
+      <p>A career in tech as a software engineer, or in quant, whether in research, trading, or engineering.</p>
+      <a class="pop-go" href="#about">Read more about me</a>
+    </div>
+    <div class="pop" data-pop="hands" role="dialog" aria-label="Experience" tabindex="-1" hidden>
+      <h2>Where I've worked</h2>
+      <ul>{% for item in site.data.experience %}<li><strong>{{ item.company }}</strong> {{ item.title }}</li>{% endfor %}</ul>
+      <a class="pop-go" href="#experience">See my experience</a>
+    </div>
+    <div class="pop" data-pop="mouth" role="dialog" aria-label="Research" tabindex="-1" hidden>
+      <h2>What I've researched</h2>
+      <ul>{% for item in site.data.research %}<li><strong>{{ item.company }}</strong> {{ item.title }}</li>{% endfor %}</ul>
+      <a class="pop-go" href="#research">See my research</a>
+    </div>
+    <div class="pop" data-pop="head" role="dialog" aria-label="Education" tabindex="-1" hidden>
+      <h2>What I study</h2>
+      {%- assign school = site.data.education.first %}
+      <p><strong>{{ school.company }}</strong><br>{{ school.title }}<br>{{ school.date }}</p>
+      <a class="pop-go" href="#education">See my education</a>
+    </div>
+    <div class="pop" data-pop="legs" role="dialog" aria-label="Outside work" tabindex="-1" hidden>
+      <h2>Outside work</h2>
+      <p>Gaming, basketball, and cooking homemade cuisine.</p>
+      <a class="pop-go" href="#life">See more</a>
+    </div>
+    <div class="pop pop-heart" data-pop="heart" role="dialog" aria-label="What I love" tabindex="-1" hidden>
+      <svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 88C20 65 3 48 3 27 3 12 14 3 27 3c10 0 18 5 23 14C55 8 63 3 73 3c13 0 24 9 24 24 0 21-17 38-47 61Z"/></svg>
+      <p>I have a passion for software engineering and quantitative finance</p>
+    </div>
   </aside>
 
   <div class="content">
@@ -24,7 +58,7 @@ wide: true
       <p class="lead">I am a Computer Engineering student at McGill University with a passion for quantitative research, production data pipelines, and backend distributed systems.</p>
       <p class="vision">I have experience working in large organizations like Transport Canada and in a small team of 8 people at Drakkar Capital. I am comfortable collaborating on big projects with people from different backgrounds, and completing end-to-end projects individually.</p>
       <p class="vision"><strong>Where I'm headed:</strong> a career in tech as a software engineer, or in quant, whether in research, trading, or engineering.</p>
-      <p class="hint" data-hint hidden>Click a part of the 3D me to jump to that section, or drag to turn me around.</p>
+      <p class="hint" data-hint hidden>Click a part of the 3D me for a quick look, or drag to turn me around.</p>
     </section>
 
     <section id="experience">
