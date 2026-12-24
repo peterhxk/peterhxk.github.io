@@ -41,7 +41,7 @@
 
 - title: "MoodDetector"
   date: "2025"
-  meta: "ResNet-152, Live Camera Feed"
+  meta: "Machine Learning, Image Classification, Live Camera Computer Vision"
   tech: "Python, PyTorch, OpenCV, ResNet-152"
   points:
     - "<strong>Fine-tuned ResNet-152</strong> on emotion detection dataset for <strong>real-time facial expression recognition</strong>"
