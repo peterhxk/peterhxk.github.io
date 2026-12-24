@@ -8,12 +8,26 @@ if (stage) start().catch((error) => console.warn("3D model unavailable, showing 
 function setUpPops() {
   const view = stage.querySelector("[data-view]");
   const all = [...stage.querySelectorAll("[data-pop]")];
-  let current = null, returnTo = null;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const targets = {}; // where a pop-up shrinks to, if not to the point it was opened from
+  let current = null, returnTo = null, origin = null;
+  // Shrink and fade a pop-up into its body part
+  const shrink = (pop, name) => {
+    const { x, y } = targets[name]?.() ?? origin;
+    pop.style.transformOrigin = `${x - pop.offsetLeft}px ${y - pop.offsetTop}px`;
+    pop.inert = true;
+    const animation = pop.animate(
+      [{ opacity: 1, transform: "none" }, { opacity: 0.9, offset: 0.6 }, { opacity: 0, transform: "scale(0.06)" }],
+      { duration: 380, easing: "cubic-bezier(.5, 0, .75, .4)" });
+    animation.onfinish = () => { pop.hidden = true; pop.inert = false; };
+  };
   const close = () => {
     if (!current) return;
     const hadFocus = current.contains(document.activeElement);
-    current.hidden = true;
+    const pop = current;
     current = null;
+    if (still.matches) pop.hidden = true;
+    else shrink(pop, pop.dataset.pop);
     if (hadFocus) returnTo?.focus({ preventScroll: true });
   };
   // Opens a pop-up, or closes it if it is already open.
@@ -25,6 +39,10 @@ function setUpPops() {
     current = all.find((pop) => pop.dataset.pop === name);
     if (!current) return;
     returnTo = from;
+    origin = { x, y };
+    current.getAnimations().forEach((animation) => animation.cancel()); // it may still be closing
+    current.inert = false;
+    current.style.transformOrigin = "";
     current.hidden = false;
     const { offsetWidth: w, offsetHeight: h } = current, room = view.clientHeight - h - 12;
     const top = y + 20 <= room ? y + 20 : y - h - 20;
@@ -58,7 +76,7 @@ function setUpPops() {
   });
   stage.querySelectorAll(".parts a").forEach((link) => link.addEventListener("click", close));
   addEventListener("keydown", (event) => event.key === "Escape" && close());
-  return { open, close };
+  return { open, close, targets };
 }
 
 async function start() {
@@ -179,6 +197,12 @@ async function start() {
     link.addEventListener("focus", () => hover(link.dataset.part));
     link.addEventListener("blur", () => hover(null));
   });
+
+  // The heart pop-up shrinks into the heart on the model, whichever way it is turned
+  pops.targets.heart = () => {
+    const spot = peter.parts.heart.getWorldPosition(new THREE.Vector3()).project(camera);
+    return { x: (spot.x + 1) / 2 * view.clientWidth, y: (1 - spot.y) / 2 * view.clientHeight };
+  };
 
   // Mark the section being read
   const sections = [...document.querySelectorAll(".content section[id]")];
