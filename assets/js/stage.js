@@ -83,11 +83,13 @@ function setUpPops() {
 
 async function start() {
   const version = new URL(import.meta.url).search; // load the matching copies of the other scripts
-  const [THREE, { buildPeter }, { buildSea, STILL_AT }] = await Promise.all([
+  const [THREE, { loadPeter }, { buildSea, STILL_AT }] = await Promise.all([
     import("../lib/three/three.module.min.js"),
     import(`./peter-model.js${version}`),
     import(`./sea.js${version}`),
   ]);
+  const model = (name) => new URL(`../models/${name}.glb${version}`, import.meta.url).href;
+  const [peter, sea] = await Promise.all([loadPeter(model("peter")), buildSea(model("shore"))]);
   const view = stage.querySelector("[data-view]");
   const label = stage.querySelector("[data-label]");
   const links = [...stage.querySelectorAll("[data-part]")];
@@ -110,10 +112,8 @@ async function start() {
   Object.assign(key.shadow.camera, { left: -3, right: 3, bottom: -3, top: 5 });
   key.shadow.normalBias = 0.03;
   scene.add(key);
-  const sea = buildSea();
   scene.add(sea.root);
 
-  const peter = buildPeter();
   scene.add(peter.root);
 
   // Each region's own materials, for highlighting
@@ -244,8 +244,8 @@ async function start() {
       peter.parts.heart.scale.set(pulse, pulse, 1);
       const beat = t % 7, wave = beat < 2.4 ? Math.sin(beat * 7.8) * Math.sin((beat / 2.4) * Math.PI) * 0.26 : 0;
       peter.wave.forEach((group) => (group.rotation.z = wave));
-      const blink = t % 4.3 < 0.13 ? 0.12 : 1;
-      peter.lids.forEach((eye) => (eye.scale.y = blink));
+      const shut = (t % 4.3) / 0.2;
+      peter.blink(shut < 1 ? Math.sin(shut * Math.PI) : 0);
     }
     peter.root.rotation.y = yaw;
     sea.update(still.matches ? STILL_AT : t, renderer.domElement.height);

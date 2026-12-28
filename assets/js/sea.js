@@ -2,7 +2,10 @@
 // 长江后浪推前浪 (Chángjiāng hòu làng tuī qián làng): on the Yangtze, the waves behind
 // drive on the waves ahead.
 // Everything is a function of time, so any moment can be drawn on its own.
+// The rocks, plants, clouds, boat and cube are sculpted by _blender/build_shore.py.
 import * as THREE from "../lib/three/three.module.min.js";
+import { GLTFLoader } from "../lib/three/GLTFLoader.js";
+import { MeshoptDecoder } from "../lib/three/meshopt_decoder.module.js";
 
 const SEA_LEVEL = -0.3;
 export const PERIOD = 6; // seconds between waves
@@ -25,23 +28,111 @@ const WAVES = /* glsl */ `
   }
 `;
 
-export function buildSea() {
+export async function buildSea(url) {
+  const { scene: model } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
+  const take = (name) => {
+    const group = model.getObjectByName(name);
+    group.position.set(0, 0, 0); // they are spread out in the file
+    return group;
+  };
   const root = new THREE.Group();
   const uTime = { value: 0 }, uScale = { value: 1 };
   const shore = new THREE.Group();
   shore.name = "shore";
-  shore.add(land(), ...rocks());
+  const rocks = take("rocks"), cube = take("cube"), boat = take("boat");
+  const plants = [
+    // how many, the nearest and farthest from the middle, the nearest to the viewer, size
+    scatter(take("tuft"), { count: 84, from: 0.75, to: 5.4, front: 0.95, size: 1.05, seed: 5 }),
+    scatter(take("daisy"), { count: 30, from: 0.85, to: 4.8, front: 0.7, size: 1, seed: 11 }),
+  ];
+  shore.add(land(), rocks, cube, ...plants.map((plant) => plant.mesh));
+  for (const group of [rocks, cube]) group.traverse((node) => { node.receiveShadow = true; node.castShadow = group === cube; });
   const materials = new Set();
   shore.traverse((node) => node.material && materials.add(node.material));
   materials.forEach((material) => { material.emissive.set(0xfff1c9); material.emissiveIntensity = 0; });
-  root.add(water(uTime), spray(uTime, uScale), shore);
+
+  cube.scale.setScalar(0.43);
+  boat.scale.setScalar(1.15);
+  // x, y, z, size, speed
+  const clouds = [[-7.6, 5.7, -24, 1.0, 0.075], [5.4, 6.5, -26, 1.15, 0.06], [12.5, 4.6, -28, 0.85, 0.05]]
+    .map(([x, y, z, size, speed], i) => {
+      const cloud = take(`cloud${i}`);
+      cloud.position.set(x, y, z);
+      cloud.scale.setScalar(size);
+      return { cloud, x, y, speed };
+    });
+  root.add(sun(), ...clouds.map(({ cloud }) => cloud), boat, water(uTime), spray(uTime, uScale), shore);
   return {
     root,
-    shore, // the land and rocks, which can be clicked
+    shore, // the land, rocks, plants and cube, which can be clicked
     highlight(on) { materials.forEach((material) => (material.emissiveIntensity = on ? 0.1 : 0)); },
     // seconds, and the height of the drawing in pixels
-    update(seconds, height) { uTime.value = seconds % (PERIOD * 500); uScale.value = height; },
+    update(seconds, height) {
+      uTime.value = seconds % (PERIOD * 500);
+      uScale.value = height;
+      const t = seconds;
+      plants.forEach((plant) => plant.sway(t));
+      const SPAN = 36; // clouds leave on the right and come back on the left
+      for (const { cloud, x, y, speed } of clouds) {
+        cloud.position.x = ((((x + t * speed + SPAN / 2) % SPAN) + SPAN) % SPAN) - SPAN / 2;
+        cloud.position.y = y + 0.06 * Math.sin(t * 0.3 + x);
+      }
+      boat.position.set(4.1 + 0.5 * Math.sin(t * 0.07), SEA_LEVEL + 0.1 + 0.05 * Math.sin(t * 1.05), -16);
+      boat.rotation.set(0.05 * Math.sin(t * 0.8 + 1), Math.PI - 0.35, 0.045 * Math.sin(t * 1.05 + 0.6));
+      // Every so often the cube does a little hop, squashing as it lands
+      const beat = (t % 9) - 6.5, hop = beat > 0 && beat < 0.55 ? Math.sin((beat / 0.55) * Math.PI) : 0;
+      const land = beat >= 0.55 && beat < 0.95 ? Math.sin(((beat - 0.55) / 0.4) * Math.PI) * 0.1 : 0;
+      cube.position.set(-1.3, 0.36 + hop * 0.15, -1.76);
+      cube.rotation.set(0, -0.42 + 0.03 * Math.sin(t * 0.9), 0.02 * Math.sin(t * 1.7) + hop * 0.12);
+      cube.scale.set(0.43 * (1 + land * 0.6), 0.43 * (1 - land), 0.43 * (1 + land * 0.6));
+    },
   };
+}
+
+// Copies of one plant over the grass, kept clear of his feet, that lean with the breeze
+function scatter(group, { count, from, to, front, size, seed }) {
+  const random = seeded(seed), source = group.children[0], spot = new THREE.Object3D(), matrix = new THREE.Matrix4();
+  source.updateMatrix();
+  const mesh = new THREE.InstancedMesh(source.geometry, source.material, count);
+  mesh.receiveShadow = true;
+  const places = Array.from({ length: count }, () => {
+    const x = (random() < 0.5 ? -1 : 1) * (from + random() ** 1.3 * (to - from)), z = -1.2 + random() * (front + 1.2);
+    return { x, z, y: groundHeight(x, z) - 0.005, turn: (random() - 0.5) * 1.6, size: size * (0.75 + random() * 0.5) };
+  });
+  const sway = (t) => {
+    places.forEach(({ x, y, z, turn, size }, i) => {
+      const gust = 0.07 * Math.sin(t * 1.5 - x * 1.4 + z) + 0.035 * Math.sin(t * 2.9 + x * 3);
+      spot.position.set(x, y, z);
+      spot.rotation.set(0, turn, -0.04 - gust);
+      spot.scale.setScalar(size);
+      spot.updateMatrix();
+      mesh.setMatrixAt(i, matrix.multiplyMatrices(spot.matrix, source.matrix));
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+  sway(0);
+  mesh.computeBoundingSphere();
+  mesh.boundingSphere.radius += 0.2;
+  return { mesh, sway };
+}
+
+// A soft, low sun behind the mist on the horizon
+function sun() {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(15, 15), new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    vertexShader: "varying vec2 vAt; void main() { vAt = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `
+      varying vec2 vAt;
+      void main() {
+        float r = length(vAt), disc = 1.0 - smoothstep(0.170, 0.182, r), halo = pow(max(1.0 - r, 0.0), 2.6);
+        gl_FragColor = vec4(mix(vec3(1.0, 0.74, 0.42), vec3(1.0, 0.90, 0.62), disc), max(disc * 0.95, halo * 0.55));
+        #include <colorspace_fragment>
+      }`,
+  }));
+  mesh.position.set(-7.7, 0.9, -37);
+  mesh.renderOrder = -1;
+  return mesh;
 }
 
 function water(uTime) {
@@ -143,7 +234,7 @@ function spray(uTime, uScale) {
   return points;
 }
 
-const GRASS = new THREE.Color(0x93b98d), MOSS = new THREE.Color(0x86a67d), EARTH = new THREE.Color(0xb9b496), STONE = new THREE.Color(0xb9bbae);
+const GRASS = new THREE.Color(0x93b98d), MOSS = new THREE.Color(0x86a67d), EARTH = new THREE.Color(0xb9b496);
 const ease = (from, to, v) => { const t = Math.min(Math.max((v - from) / (to - from), 0), 1); return t * t * (3 - 2 * t); };
 
 // Level where he stands, then rising unevenly to meet the rocks and dropping into the water behind them
@@ -153,7 +244,6 @@ function groundHeight(x, z) {
 }
 
 function land() {
-  const group = new THREE.Group(), random = seeded(5);
   const geometry = new THREE.PlaneGeometry(28, 10, 220, 90).rotateX(-Math.PI / 2).translate(0, 0, 3);
   const at = geometry.attributes.position, colors = [], color = new THREE.Color();
   for (let i = 0; i < at.count; i++) {
@@ -168,58 +258,7 @@ function land() {
   geometry.computeVertexNormals();
   const ground = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
   ground.receiveShadow = true;
-  group.add(ground);
-  // Small tufts of grass, kept clear of his feet
-  const TUFTS = 40, blade = new THREE.ConeGeometry(0.022, 0.13, 5).translate(0, 0.06, 0);
-  const tufts = new THREE.InstancedMesh(blade, new THREE.MeshStandardMaterial({ color: 0x7a9f72, roughness: 1 }), TUFTS * 3);
-  const spot = new THREE.Object3D();
-  for (let i = 0; i < TUFTS; i++) {
-    const x = (random() < 0.5 ? -1 : 1) * (0.85 + random() * 4.2), z = -1.15 + random() * 2;
-    for (let j = 0; j < 3; j++) {
-      spot.position.set(x + (j - 1) * 0.035, groundHeight(x, z) - 0.01, z);
-      spot.rotation.set(0, 0, (1 - j) * 0.38);
-      spot.scale.setScalar(0.75 + random() * 0.5);
-      spot.updateMatrix();
-      tufts.setMatrixAt(i * 3 + j, spot.matrix);
-    }
-  }
-  group.add(tufts);
-  return group;
-}
-
-function rocks() {
-  const random = seeded(21);
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
-  // x, z, width, height
-  return [
-    [-2.7, -1.75, 0.6, 0.42], [-1.95, -1.7, 0.52, 0.66], [-1.3, -1.8, 0.62, 0.84], [-0.6, -1.9, 0.5, 0.6], [0.1, -1.95, 0.58, 0.55],
-    [0.8, -1.85, 0.55, 0.62], [1.45, -1.75, 0.62, 0.8], [2.15, -1.7, 0.5, 0.56], [2.8, -1.8, 0.55, 0.4],
-    [-3.45, -1.75, 0.6, 0.6], [-4.2, -1.8, 0.55, 0.42], [-4.9, -1.75, 0.6, 0.66], [-5.6, -1.8, 0.55, 0.45],
-    [3.55, -1.75, 0.6, 0.66], [4.3, -1.8, 0.55, 0.45], [5.0, -1.75, 0.6, 0.58], [5.7, -1.8, 0.55, 0.4],
-    // smaller stones half buried in front, then pebbles in the grass
-    [-1.62, -1.38, 0.27, 0.56], [-2.35, -1.36, 0.24, 0.5], [1.12, -1.4, 0.26, 0.54], [1.95, -1.34, 0.3, 0.58], [-0.72, -1.45, 0.24, 0.52],
-    [-3.2, -1.36, 0.28, 0.54], [3.0, -1.38, 0.26, 0.52], [4.1, -1.36, 0.28, 0.55], [-4.6, -1.36, 0.27, 0.53],
-    [-1.28, -0.86, 0.12, 0.38], [-1.46, -0.78, 0.07, 0.35], [1.5, -0.8, 0.13, 0.39], [1.3, -0.72, 0.06, 0.345], [2.5, -0.5, 0.11, 0.37], [-2.6, -0.45, 0.12, 0.38],
-  ].map(([x, z, width, height]) => {
-    const geometry = new THREE.SphereGeometry(1, 32, 20), at = geometry.attributes.position, turn = random() * 6, colors = [], color = new THREE.Color();
-    for (let i = 0; i < at.count; i++) {
-      // Soft lumps, so they look worn smooth by the water
-      const px = at.getX(i), py = at.getY(i), pz = at.getZ(i);
-      const push = 1 + 0.07 * Math.sin(px * 2.6 + turn) + 0.06 * Math.sin(py * 3 + pz * 2.2 + turn * 2);
-      at.setXYZ(i, px * push, py * push, pz * push);
-      // Mossy where the stone meets the ground
-      const above = SEA_LEVEL + py * push * height - groundHeight(x, Math.max(z, -1.5));
-      color.copy(MOSS).lerp(STONE, ease(-0.02, 0.2, above + 0.05 * Math.sin(px * 5 + turn)));
-      colors.push(color.r, color.g, color.b);
-    }
-    geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    geometry.computeVertexNormals();
-    const rock = new THREE.Mesh(geometry, material);
-    rock.scale.set(width, height, width * 0.8);
-    rock.position.set(x, SEA_LEVEL, z);
-    rock.rotation.set(0, random() * 6, (random() - 0.5) * 0.3);
-    return rock;
-  });
+  return ground;
 }
 
 // Repeatable random numbers, so the scene looks the same on every visit
