@@ -9,6 +9,16 @@
   link: "https://devpost.com/software/exchange-v1hmq8"
   link_text: "View on Devpost"
 
+- title: "Quack My CV"
+  date: "2026"
+  tech: "Next.js, TypeScript, FastAPI, Python, Claude API, AWS Lambda, SQS, DynamoDB, CloudFront, Terraform, Stripe"
+  points:
+    - "Built an <strong>LLM-powered CV feedback platform</strong> for students applying to software internships: a score with the reasons behind it, what to fix first, and a personalized internship plan"
+    - "Designed a <strong>serverless AWS backend</strong> in Terraform, with FastAPI on Lambda and an SQS queue feeding a separate rating worker, plus Google sign-in and Stripe payments"
+    - "Set up <strong>CI/CD with GitHub Actions</strong>: merges deploy to staging and rate a test CV end-to-end, and only versions tested there can go to production"
+  link: "https://quackmycv.com"
+  link_text: "Visit quackmycv.com"
+
 - title: "NetworkX: Open-Source Contribution"
   date: "2026"
   meta: "ALT Heuristic, PR in review"
