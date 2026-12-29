@@ -61,6 +61,7 @@ export async function buildSea(url) {
   boat.scale.setScalar(1.15);
   duck.scale.setScalar(1.15);
   duck.rotation.order = "YXZ";
+  const quacks = await buildQuacks();
   // x, y, z, size, speed
   const clouds = [[-7.6, 5.7, -24, 1.0, 0.075], [5.4, 6.5, -26, 1.15, 0.06], [12.5, 4.6, -28, 0.85, 0.05]]
     .map(([x, y, z, size, speed], i) => {
@@ -69,7 +70,7 @@ export async function buildSea(url) {
       cloud.scale.setScalar(size);
       return { cloud, x, y, speed };
     });
-  root.add(sun(), ...clouds.map(({ cloud }) => cloud), boat, duck, water(uTime), spray(uTime, uScale), shore);
+  root.add(sun(), ...clouds.map(({ cloud }) => cloud), boat, duck, quacks.root, water(uTime), spray(uTime, uScale), shore);
   return {
     root,
     shore, // the land, rocks, plants and cube, which can be clicked
@@ -96,6 +97,7 @@ export async function buildSea(url) {
       const back = waterHeight(x, z - 0.45, now), front = waterHeight(x, z + 0.45, now);
       duck.position.set(x, SEA_LEVEL - 0.07 + (back + waterHeight(x, z, now) + 3 * front) / 5, z);
       duck.rotation.set((back - front) * 0.6, 0.62 + 0.14 * Math.sin(t * 0.31), 0.05 * Math.sin(t * 1.3));
+      quacks.update(t, duck.position);
       // Every so often the cube does a little hop, squashing as it lands
       const beat = (t % 9) - 6.5, hop = beat > 0 && beat < 0.55 ? Math.sin((beat / 0.55) * Math.PI) : 0;
       const land = beat >= 0.55 && beat < 0.95 ? Math.sin(((beat - 0.55) / 0.4) * Math.PI) * 0.1 : 0;
@@ -112,6 +114,41 @@ function waterHeight(x, z, t) {
   const d = f - Math.round(f), crest = Math.exp(-((d / (d > 0 ? 0.16 : 0.24)) ** 2));
   return (0.16 + 0.34 * ease(-20, -3.6, z)) * crest * (0.86 + 0.14 * Math.sin(x * 1.3 + t * 0.5))
     + 0.018 * Math.sin(x * 3.1 + t * 1.3) + 0.018 * Math.sin(z * 4.3 - t * 1.7 + x);
+}
+
+// Every so often the duck says a couple of faint quacks, which drift up from its beak and fade
+async function buildQuacks() {
+  const EVERY = 8, LASTS = 2.8, STARTS = [3, 3.8]; // seconds; none are showing at STILL_AT
+  const font = '600 60px "Schibsted Grotesk", sans-serif';
+  await document.fonts.load(font).catch(() => {}); // any font will do if it is missing
+  const canvas = document.createElement("canvas");
+  canvas.width = 256; canvas.height = 96;
+  const pen = canvas.getContext("2d");
+  Object.assign(pen, { font, textAlign: "center", textBaseline: "middle", fillStyle: "#12294d" });
+  pen.fillText("quack", 128, 44);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const root = new THREE.Group();
+  const words = STARTS.map((start, i) => {
+    const word = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, rotation: i ? -0.1 : 0.14 }));
+    word.renderOrder = 1; // over the water
+    root.add(word);
+    return { word, start, side: i ? 0.04 : -0.12 };
+  });
+  return {
+    root,
+    update(t, { x, y, z }) {
+      for (const { word, start, side } of words) {
+        const age = ((t % EVERY) - start) / LASTS;
+        word.visible = age > 0 && age < 1;
+        if (!word.visible) continue;
+        const size = 0.5 + 0.24 * ease(0, 0.5, age);
+        word.position.set(x - 0.9 + side * age + 0.04 * Math.sin(age * 7), y + 0.72 + 0.75 * age, z + 0.6);
+        word.scale.set(size, size * canvas.height / canvas.width, 1);
+        word.material.opacity = 0.55 * ease(0, 0.15, age) * (1 - ease(0.5, 1, age));
+      }
+    },
+  };
 }
 
 // Copies of one plant over the grass, kept clear of his feet, that lean with the breeze
