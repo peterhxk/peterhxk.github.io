@@ -1,14 +1,5 @@
 # Projects, best first. "award" is highlighted; "badge" is a small label next to the title.
 # Shown on the home page in this order. Text may contain HTML; write & as &amp;.
-- title: "McGill Go"
-  date: "2026"
-  award: "McHacks 2026, 1st Place Overall"
-  tech: "Next.js, FastAPI, Gemini, Selenium, MongoDB"
-  points:
-    - "Full-stack platform improving McGill student experience for exchange program research; <strong>Gemini-powered semantic search</strong> with Selenium scraping, FastAPI backend, and MongoDB"
-  link: "https://devpost.com/software/exchange-v1hmq8"
-  link_text: "View on Devpost"
-
 - title: "Quack My CV"
   badge: "New project!"
   date: "2026"
@@ -19,6 +10,15 @@
     - "Set up <strong>CI/CD with GitHub Actions</strong>: merges deploy to staging and rate a test CV end-to-end, and only versions tested there can go to production"
   link: "https://quackmycv.com"
   link_text: "Visit quackmycv.com"
+
+- title: "McGill Go"
+  date: "2026"
+  award: "McHacks 2026, 1st Place Overall"
+  tech: "Next.js, FastAPI, Gemini, Selenium, MongoDB"
+  points:
+    - "Full-stack platform improving McGill student experience for exchange program research; <strong>Gemini-powered semantic search</strong> with Selenium scraping, FastAPI backend, and MongoDB"
+  link: "https://devpost.com/software/exchange-v1hmq8"
+  link_text: "View on Devpost"
 
 - title: "NetworkX: Open-Source Contribution"
   date: "2026"
