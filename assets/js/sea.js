@@ -45,11 +45,17 @@ export async function buildSea(url) {
     scatter(take("tuft"), { count: 84, from: 0.75, to: 5.4, front: 0.95, size: 1.05, seed: 5 }),
     scatter(take("daisy"), { count: 30, from: 0.85, to: 4.8, front: 0.7, size: 1, seed: 11 }),
   ];
-  shore.add(land(), rocks, cube, ...plants.map((plant) => plant.mesh));
+  const ground = land();
+  shore.add(ground, rocks, cube, ...plants.map((plant) => plant.mesh));
   for (const group of [rocks, cube]) group.traverse((node) => { node.receiveShadow = true; node.castShadow = group === cube; });
-  const materials = new Set();
-  shore.traverse((node) => node.material && materials.add(node.material));
-  materials.forEach((material) => { material.emissive.set(0xfff1c9); material.emissiveIntensity = 0; });
+  // Each clickable thing's own materials, for highlighting
+  const glow = {};
+  for (const [name, groups] of Object.entries({ shore: [ground, rocks, ...plants.map((plant) => plant.mesh)], cube: [cube], duck: [duck] })) {
+    const materials = new Set();
+    groups.forEach((group) => group.traverse((node) => node.material && materials.add(node.material)));
+    glow[name] = [...materials];
+    glow[name].forEach((material) => { material.emissive.set(0xfff1c9); material.emissiveIntensity = 0; });
+  }
 
   cube.scale.setScalar(0.43);
   boat.scale.setScalar(1.15);
@@ -67,7 +73,11 @@ export async function buildSea(url) {
   return {
     root,
     shore, // the land, rocks, plants and cube, which can be clicked
-    highlight(on) { materials.forEach((material) => (material.emissiveIntensity = on ? 0.1 : 0)); },
+    duck, // can be clicked too
+    // Light up "shore", "cube" or "duck", or nothing
+    highlight(name) {
+      for (const [part, materials] of Object.entries(glow)) materials.forEach((material) => (material.emissiveIntensity = part === name ? 0.1 : 0));
+    },
     // seconds, and the height of the drawing in pixels
     update(seconds, height) {
       uTime.value = seconds % (PERIOD * 500);
