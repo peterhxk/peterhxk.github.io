@@ -94,7 +94,11 @@ async function start() {
   const label = stage.querySelector("[data-label]");
   const links = [...stage.querySelectorAll("[data-part]")];
   const sectionLinks = [...stage.querySelectorAll(".parts a")];
-  const linkFor = Object.fromEntries(links.map((link) => [link.dataset.part, link]));
+  // What to call each clickable thing. The cube and the duck are not in the menu, so their pop-ups name them
+  const names = Object.fromEntries([
+    ...[...stage.querySelectorAll("[data-pop][data-name]")].map((pop) => [pop.dataset.pop, pop.dataset.name]),
+    ...links.map((link) => [link.dataset.part, link.querySelector("span").textContent]),
+  ]);
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -132,8 +136,8 @@ async function start() {
     const box = view.getBoundingClientRect();
     pointer.set(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2);
     raycaster.setFromCamera(pointer, camera);
-    let node = raycaster.intersectObjects([peter.root, sea.shore], true)[0]?.object;
-    while (node && !linkFor[node.name]) node = node.parent;
+    let node = raycaster.intersectObjects([peter.root, sea.shore, sea.duck], true)[0]?.object;
+    while (node && !names[node.name]) node = node.parent;
     return node?.name ?? null;
   };
   const paint = () => {
@@ -141,7 +145,7 @@ async function start() {
       const strength = name === hovered ? 0.3 : 0;
       materials.forEach((material) => (material.emissiveIntensity = strength));
     }
-    sea.highlight(hovered === "shore");
+    sea.highlight(hovered);
     links.forEach((link) => link.classList.toggle("is-hovered", link.dataset.part === hovered));
     sectionLinks.forEach((link) => {
       if (link.hash === `#${active}`) link.setAttribute("aria-current", "true");
@@ -158,7 +162,7 @@ async function start() {
     label.hidden = !name || !event;
     if (!label.hidden) {
       const box = view.getBoundingClientRect();
-      label.textContent = linkFor[name].querySelector("span").textContent;
+      label.textContent = names[name];
       label.style.left = `${Math.min(Math.max(event.clientX - box.left, 80), box.width - 80)}px`;
       label.style.top = `${Math.max(event.clientY - box.top - 18, 34)}px`;
     }
