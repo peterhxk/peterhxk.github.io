@@ -1,5 +1,5 @@
 """Builds the scenery behind Peter and exports assets/models/shore.glb: rocks, a tuft of grass,
-a daisy, clouds, a sailboat, and a Rubik's cube in sunglasses.
+a daisy, clouds, a sailboat, a Rubik's cube in sunglasses, and the Quack My CV duck.
 
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P _blender/build_shore.py
     node _blender/compress.mjs
@@ -205,5 +205,45 @@ fix_normals(mesh("frame", "cube", black, *join(parts), ao=0))
 weld(mesh("lenses", "cube", lens, *join(glass), ao=0))
 fix_normals(mesh("shine", "cube", material("cube.shine", 0x9A8466, 0.3), *join([rounded(O + A(s * .225 - .06 + dx, .15, .579), (wd, .055, .003), .003, (A(1, 0, 0), A(.35, .94, 0), Z_), 1) for s in (-1, 1) for dx, wd in ((0, .017), (.05, .008))]), ao=0))
 fix_normals(mesh("smirk", "cube", black, *tube(spline([O + A(-.13, -.20, .525), O + A(-.02, -.235, .527), O + A(.10, -.215, .527), O + A(.165, -.15, .525)], 14), lambda t: 0.008 + 0.009 * math.sin(math.pi * t), 8), ao=0))
+
+# ------------------------------------------------------------------ the Quack My CV rubber duck, about one unit long, facing -x, floating at the origin
+O = A(0, 0, 90); group("duck", O)
+HEAD, R = O + A(-.15, .57, 0), 0.296
+f = Field(O + A(-.62, -.24, -.48), O + A(.62, .95, .48), 0.018)
+f.ellipsoid(O + A(-.02, .12, 0), (.44, .27, .33))
+f.chain([O + A(.18, .16, 0), O + A(.34, .30, 0), O + A(.43, .47, 0)], [.22, .13, .035], 0.16, 0.05)   # upturned tail
+f.add(np.linalg.norm(f.P - HEAD, axis=-1) - R, 0.07)
+for s in (-1, 1):
+    f.chain([O + A(-.06, .17, s * .29), O + A(.12, .16, s * .30), O + A(.27, .24, s * .25)], [.10, .10, .04], 0.03, 0.04)   # wings
+    f.crease([O + A(.02, .10, s * .40), O + A(.13, .09, s * .40), O + A(.23, .17, s * .34)], 0.022, 0.018)
+YELLOW, SHADE = A(*srgb(0xFFD02E)), A(*srgb(0xF5B014))
+f.build("duckBody", "duck", material("duck.body", 0xFFFFFF, 0.38), 3400, ao=0.45,
+        tint=lambda p, n: SHADE + (YELLOW - SHADE) * ease(-0.75, 0.05, n[1]))
+f = Field(O + A(-.74, .38, -.24), O + A(-.30, .68, .24), 0.012)
+f.ellipsoid(O + A(-.47, .545, 0), (.19, .055, .15))
+f.build("beak", "duck", material("duck.beak", 0xFF7B3D, 0.4), 460, ao=0.2)
+f = Field(O + A(-.70, .36, -.2), O + A(-.30, .60, .2), 0.012)
+f.ellipsoid(O + A(-.43, .485, 0), (.13, .045, .105))
+f.build("beakLow", "duck", material("duck.beakLow", 0xD9531E, 0.5), 260, ao=0.2)
+def on_head(x, y, s):                                # a direction out of the head
+    return A(x, y, s * math.sqrt(1 - x * x - y * y))
+def dot(d, w, h, lift):                              # a flattened bead lying on the head
+    u = np.cross(A(0, 1, 0), d); u /= np.linalg.norm(u); v = np.cross(d, u)
+    V, F = sphere_cap((0, 0, 0), 1, (0, 0, 1), math.pi / 2, 6, 20)
+    return [HEAD + d * (R - .012 + q[2] * lift) + u * q[0] * w + v * q[1] * h for q in V], F
+fix_normals(mesh("duckEyes", "duck", material("duck.eye", 0x14284B, 0.2), *join([dot(on_head(-.74, .22, s), .042, .056, .03) for s in (-1, 1)]), ao=0))
+fix_normals(mesh("glints", "duck", material("duck.glint", 0xFFFFFF, 0.3), *join([dot(on_head(-.76, .29, s), .015, .015, .046) for s in (-1, 1)]), ao=0))
+fix_normals(mesh("blush", "duck", material("duck.blush", 0xFF9E6B, 0.6), *join([dot(on_head(-.52, -.22, s), .055, .055, .018) for s in (-1, 1)]), ao=0))
+# Graduation cap, with the tassel on the viewer's side
+ring = lambda r, y: [HEAD + A(r * math.cos(a), y, r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 32, endpoint=False)]
+V, F = grid_mesh([ring(.262, .125), ring(.268, .135), ring(.215, .30)], wrap=True)
+fix_normals(mesh("capBase", "duck", material("duck.capBase", 0x234A87, 0.7), V, F + [tuple(range(64, 96))], ao=0.2))
+TOP = HEAD + A(0, .315, 0); d1, d2 = A(.7071, 0, .7071), A(.7071, 0, -.7071)
+weld(mesh("capBoard", "duck", material("duck.capBoard", 0x3662AB, 0.6), *rounded(TOP, (.27, .27, .018), .014, (d1, d2, A(0, 1, 0)), 2), ao=0.1))
+hang = TOP + d1 * .285
+tassel = [tube(spline([TOP + A(0, .026, 0), TOP + d1 * .14 + A(0, .028, 0), TOP + d1 * .262 + A(0, .022, 0), hang - A(0, .02, 0), hang - A(0, .11, 0)], 16), 0.011, 8),
+          tube([hang - A(0, .10, 0), hang - A(0, .125, 0), hang - A(0, .225, 0)], lambda t: .02 + .02 * t, 12),
+          sphere_cap(TOP + A(0, .014, 0), .028, (.001, 1, 0), math.pi / 2, 4, 12)]
+fix_normals(mesh("tassel", "duck", material("duck.tassel", 0xFF7B3D, 0.6), *join(tassel), ao=0))
 
 finish("shore", props=[land])

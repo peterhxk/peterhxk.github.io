@@ -2,7 +2,7 @@
 // 长江后浪推前浪 (Chángjiāng hòu làng tuī qián làng): on the Yangtze, the waves behind
 // drive on the waves ahead.
 // Everything is a function of time, so any moment can be drawn on its own.
-// The rocks, plants, clouds, boat and cube are sculpted by _blender/build_shore.py.
+// The rocks, plants, clouds, boat, cube and duck are sculpted by _blender/build_shore.py.
 import * as THREE from "../lib/three/three.module.min.js";
 import { GLTFLoader } from "../lib/three/GLTFLoader.js";
 import { MeshoptDecoder } from "../lib/three/meshopt_decoder.module.js";
@@ -39,7 +39,7 @@ export async function buildSea(url) {
   const uTime = { value: 0 }, uScale = { value: 1 };
   const shore = new THREE.Group();
   shore.name = "shore";
-  const rocks = take("rocks"), cube = take("cube"), boat = take("boat");
+  const rocks = take("rocks"), cube = take("cube"), boat = take("boat"), duck = take("duck");
   const plants = [
     // how many, the nearest and farthest from the middle, the nearest to the viewer, size
     scatter(take("tuft"), { count: 84, from: 0.75, to: 5.4, front: 0.95, size: 1.05, seed: 5 }),
@@ -53,6 +53,8 @@ export async function buildSea(url) {
 
   cube.scale.setScalar(0.43);
   boat.scale.setScalar(1.15);
+  duck.scale.setScalar(1.15);
+  duck.rotation.order = "YXZ";
   // x, y, z, size, speed
   const clouds = [[-7.6, 5.7, -24, 1.0, 0.075], [5.4, 6.5, -26, 1.15, 0.06], [12.5, 4.6, -28, 0.85, 0.05]]
     .map(([x, y, z, size, speed], i) => {
@@ -61,7 +63,7 @@ export async function buildSea(url) {
       cloud.scale.setScalar(size);
       return { cloud, x, y, speed };
     });
-  root.add(sun(), ...clouds.map(({ cloud }) => cloud), boat, water(uTime), spray(uTime, uScale), shore);
+  root.add(sun(), ...clouds.map(({ cloud }) => cloud), boat, duck, water(uTime), spray(uTime, uScale), shore);
   return {
     root,
     shore, // the land, rocks, plants and cube, which can be clicked
@@ -79,6 +81,11 @@ export async function buildSea(url) {
       }
       boat.position.set(4.1 + 0.5 * Math.sin(t * 0.07), SEA_LEVEL + 0.1 + 0.05 * Math.sin(t * 1.05), -16);
       boat.rotation.set(0.05 * Math.sin(t * 0.8 + 1), Math.PI - 0.35, 0.045 * Math.sin(t * 1.05 + 0.6));
+      // The Quack My CV duck rides the waves, tipping up as each one lifts it
+      const x = 2.15 + 0.12 * Math.sin(t * 0.23), z = -7.4, now = uTime.value;
+      const back = waterHeight(x, z - 0.45, now), front = waterHeight(x, z + 0.45, now);
+      duck.position.set(x, SEA_LEVEL - 0.07 + (back + waterHeight(x, z, now) + 3 * front) / 5, z);
+      duck.rotation.set((back - front) * 0.6, 0.62 + 0.14 * Math.sin(t * 0.31), 0.05 * Math.sin(t * 1.3));
       // Every so often the cube does a little hop, squashing as it lands
       const beat = (t % 9) - 6.5, hop = beat > 0 && beat < 0.55 ? Math.sin((beat / 0.55) * Math.PI) : 0;
       const land = beat >= 0.55 && beat < 0.95 ? Math.sin(((beat - 0.55) / 0.4) * Math.PI) * 0.1 : 0;
@@ -87,6 +94,14 @@ export async function buildSea(url) {
       cube.scale.set(0.43 * (1 + land * 0.6), 0.43 * (1 - land), 0.43 * (1 + land * 0.6));
     },
   };
+}
+
+// The height of the water above sea level: the same waves as WAVES and the water's shader, in the open sea
+function waterHeight(x, z, t) {
+  const f = (z + 0.55 * Math.sin(x * 0.55 + 0.6) + 0.2 * Math.sin(x * 1.5)) / 4 - t / PERIOD;
+  const d = f - Math.round(f), crest = Math.exp(-((d / (d > 0 ? 0.16 : 0.24)) ** 2));
+  return (0.16 + 0.34 * ease(-20, -3.6, z)) * crest * (0.86 + 0.14 * Math.sin(x * 1.3 + t * 0.5))
+    + 0.018 * Math.sin(x * 3.1 + t * 1.3) + 0.018 * Math.sin(z * 4.3 - t * 1.7 + x);
 }
 
 // Copies of one plant over the grass, kept clear of his feet, that lean with the breeze
