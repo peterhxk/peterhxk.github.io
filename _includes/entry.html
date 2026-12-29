@@ -6,7 +6,7 @@
 {%- capture head -%}
 <span class="entry-date">{{ item.date | replace: " - ", " - <br>" }}</span>
 <span class="entry-head">
-  <strong class="entry-title">{{ item.company | default: item.title }}</strong>
+  <strong class="entry-title">{{ item.company | default: item.title }}{% if item.badge %} <span class="badge-new">{{ item.badge }}</span>{% endif %}</strong>
   {%- if item.award %}
   <span class="award">{{ item.award }}</span>
   {%- elsif item.company %}

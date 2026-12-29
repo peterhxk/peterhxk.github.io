@@ -113,6 +113,7 @@ summary.entry-row:hover .entry-title { color: var(--green-text); }
 .entry-title { display: block; font-size: 1.25rem; line-height: 1.25; transition: color .15s; }
 .entry-sub { color: var(--muted); }
 .award { display: inline-block; margin-top: 4px; padding: 1px 10px; border-radius: 4px; background: var(--amber); color: var(--ink); font-size: .92rem; font-weight: 600; }
+.badge-new { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 99px; background: #8fd3ae; color: var(--ink); font-size: .84rem; font-weight: 600; vertical-align: 2px; white-space: nowrap; }
 .entry-body { padding: 0 48px 26px 136px; }
 article.entry .entry-row { padding-bottom: 8px; }
 article.entry .entry-body { padding-right: 0; }
